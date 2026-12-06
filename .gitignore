@@ -6,4 +6,4 @@ venv/
 backend/bill_uploads/
 
 backend/data.csv
-backend/models/*.pkl
+
