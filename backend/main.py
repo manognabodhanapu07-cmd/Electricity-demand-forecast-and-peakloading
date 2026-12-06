@@ -59,7 +59,7 @@ CURRENCY = "INR"
 TARIFF_VERSION = "Telangana LT-I Domestic FY 2026-27"
 
 CSV_PATHS = [
-    Path(os.getenv("HISTORY_CSV_PATH", str(BASE_DIR / "data.csv"))),
+    Path(os.getenv("HISTORY_CSV_PATH", str(BASE_DIR / "data.csv.gz"))),
     BASE_DIR / "data(1).csv",
     BASE_DIR / "household_power_consumption.txt",
 ]
