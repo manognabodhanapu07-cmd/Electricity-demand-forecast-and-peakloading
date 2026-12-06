@@ -41,6 +41,12 @@ DB_USER = os.getenv("DB_USER", "root")
 DB_PASSWORD = os.getenv("DB_PASSWORD", "manogna@123")
 DB_NAME = os.getenv("DB_NAME", "peakwise_db")
 
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DB_SSL_CA = os.path.join(BASE_DIR, "isrgrootx1.pem")
+
+
+
+
 DATABASE_URL = URL.create(
     drivername="mysql+pymysql",
     username=DB_USER,
@@ -53,6 +59,11 @@ DATABASE_URL = URL.create(
 
 engine = create_engine(
     DATABASE_URL,
+    connect_args={
+        "ssl": {
+            "ca": DB_SSL_CA
+        }
+    },
     pool_pre_ping=True,
     pool_recycle=3600,
     future=True,
