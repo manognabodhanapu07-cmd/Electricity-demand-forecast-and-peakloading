@@ -1,4 +1,3 @@
-
 fastapi
 uvicorn
 numpy
@@ -10,3 +9,4 @@ python-jose[cryptography]
 passlib[bcrypt]
 python-multipart
 joblib
+pwdlib[argon2]
