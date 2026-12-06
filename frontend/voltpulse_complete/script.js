@@ -46,7 +46,7 @@
         if(applianceCatalogue.length) select.selectedIndex=1;
         applyAppliancePreset();
         const hint=document.getElementById('appliancePowerHint');
-        if(hint) hint.textContent=`${backendApplianceCatalogue.length} appliances loaded from PeakWise database.`;
+        if(hint) hint.textContent=`${backendApplianceCatalogue.length} appliances loaded from Vidyut Sanket database.`;
       } catch(error) {
         console.error('Appliance catalogue error:',error);
         select.innerHTML='<option value="">Could not load appliances — check backend</option>';
@@ -125,7 +125,7 @@
       const entry={id:'app_'+Date.now(),house_id:appState.activeHouseId,appliance_name:name,power_rating_watts:Number(watts),quantity,daily_usage_hours,schedule};
       if(appState.activeHouseId==='guest') guestAppliances.push(entry);
       else {appState.appliances.push(entry);persistState();}
-      showToast(`Added ${name}. Sending your appliance list to PeakWise…`);
+      showToast(`Added ${name}. Sending your appliance list to Vidyut Sanket…`);
       recalculateAll();
       await runBackendForecast();
       showPage('forecasting');
@@ -146,7 +146,7 @@
       }
       if(saveToAccount) backendForecastSaveInProgress=true;
       const horizon=Number(document.getElementById('forecastHorizon')?.value||12);
-      if(status)status.textContent=`Requesting ${horizon}-hour forecast from PeakWise…`;
+      if(status)status.textContent=`Requesting ${horizon}-hour forecast from Vidyut Sanket…`;
       try{
         const data=await backendRequest('/forecast',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({horizon_hours:horizon,appliances,season_multiplier:Number(document.getElementById('seasonSelector')?.value||1)})});
         latestBackendForecast=data;
@@ -163,7 +163,7 @@
         if(saveToAccount && backendAccessToken && appState.activeHouseId && appState.activeHouseId !== 'guest'){
           try{
             await backendRequest('/save-forecast',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({forecast_token:data.forecast_token,houseid:appState.activeHouseId})});
-            status.textContent += ' Saved to your PeakWise account.';
+            status.textContent += ' Saved to your Vidyut Sanket account.';
             await refreshMonthlyUsage();
             loadForecastHistory();
           }catch(saveError){
@@ -171,10 +171,10 @@
             status.textContent += ` Forecast generated, but database save failed: ${saveError.message}`;
           }
         }
-        if(typeof showToast==='function')showToast('Real PeakWise forecast received successfully.');
+        if(typeof showToast==='function')showToast('Real Vidyut Sanket forecast received successfully.');
         return data;
       }catch(error){
-        console.error('PeakWise forecast error:',error);
+        console.error('Vidyut Sanket forecast error:',error);
         if(status)status.textContent=`Forecast unavailable: ${error.message}`;
         if(result)result.classList.add('hidden');
         showToast(`Forecast error: ${error.message}`);
@@ -199,7 +199,7 @@
         return;
       }
       status.textContent=`Loading saved predictions for ${appState.activeHouseId}…`;
-      body.innerHTML='<tr><td colspan="6" class="py-4 text-slate-400">Loading history from PeakWise…</td></tr>';
+      body.innerHTML='<tr><td colspan="6" class="py-4 text-slate-400">Loading history from Vidyut Sanket…</td></tr>';
       try {
         const rows=await backendRequest(`/predictions/${encodeURIComponent(appState.activeHouseId)}`);
         if(!Array.isArray(rows)) throw new Error('The predictions endpoint returned an unexpected response.');
@@ -215,7 +215,7 @@
           const date=row.prediction_date?new Date(row.prediction_date).toLocaleString('en-IN'):'—';
           return `<tr><td class="py-3 pr-3 font-semibold">${escapeHistoryText(row.prediction_id)}</td><td class="px-3 py-3">${escapeHistoryText(row.horizon_hours)} hour(s)</td><td class="px-3 py-3 font-bold text-emerald-300">${Number(row.predicted_kwh).toFixed(4)} kWh</td><td class="px-3 py-3">${bill}</td><td class="px-3 py-3">${tariff}</td><td class="py-3 pl-3 text-slate-300">${escapeHistoryText(date)}</td></tr>`;
         }).join('');
-        status.textContent=`${rows.length} saved prediction(s) loaded from the PeakWise database for house ${appState.activeHouseId}.`;
+        status.textContent=`${rows.length} saved prediction(s) loaded from the Vidyut Sanket database for house ${appState.activeHouseId}.`;
       } catch(error) {
         console.error('Forecast history error:',error);
         status.textContent=`Could not load forecast history: ${error.message}`;
@@ -509,7 +509,7 @@
         const billAmount = document.getElementById('billingCurrentAmount');
         if (billAmount) billAmount.textContent = '—';
         document.getElementById('billBreakdownContent').innerHTML =
-          `<p class="text-sm text-rose-700">Bill estimate unavailable. Check that the PeakWise backend is running. ${error.message}</p>`;
+          `<p class="text-sm text-rose-700">Bill estimate unavailable. Check that the Vidyut Sanket backend is running. ${error.message}</p>`;
         renderApplianceTable(list, seasonMult, 0, monthlyKwh);
         renderComparisonTable(slotTotals);
         updateCharts(list, slotTotals, dailyKwh);
@@ -723,7 +723,7 @@
         }
       }
       const adding = mode === 'add' && Boolean(backendAccessToken);
-      document.getElementById('registerModalTitle').textContent = adding ? 'Add Another House' : 'Create PeakWise Account & Save House';
+      document.getElementById('registerModalTitle').textContent = adding ? 'Add Another House' : 'Create Vidyut Sanket Account & Save House';
       // Clear previous house details each time the modal opens.
       document.getElementById('regHouseName').value = '';
       document.getElementById('regHouseType').selectedIndex = 0;
@@ -735,8 +735,8 @@
       document.getElementById('registrationPasswordGroup').classList.toggle('hidden', Boolean(backendAccessToken));
       document.getElementById('regPassword').value = '';
       document.getElementById('registerModalDescription').textContent = adding
-        ? 'Enter the details for your new house. Your PeakWise account will stay the same.'
-        : 'Create a PeakWise account to save your first forecast and appliance inputs in the database. Use your username and password to sign in on another device.';
+        ? 'Enter the details for your new house. Your Vidyut Sanket account will stay the same.'
+        : 'Create a Vidyut Sanket account to save your first forecast and appliance inputs in the database. Use your username and password to sign in on another device.';
       document.getElementById('registerHouseSubmit').textContent = adding ? 'Add House to My Account' : 'Create Account & Save Forecast';
       document.getElementById('registerModal').classList.remove('hidden');
     }
@@ -759,7 +759,7 @@
           appState.activeHouseId=newHouseId;
           appState.account.houses=[...(appState.account.houses||[]),newHouseId];
           persistState();closeRegisterModal();renderHouseSelector();recalculateAll();
-          showToast('New house created and linked to your PeakWise account. Add appliances to this house to generate and save forecasts.');
+          showToast('New house created and linked to your Vidyut Sanket account. Add appliances to this house to generate and save forecasts.');
           return;
         }
         if(username.length<3 || username.length>100) throw new Error('Username must contain 3–100 characters.');
@@ -778,7 +778,7 @@
         appState.activeHouseId=newHouseId;
         appState.account={userId:username,userName:username,backendUserId:data.user_id,houses:[newHouseId]};
         persistState();closeRegisterModal();renderHouseSelector();refreshFeatureLocks();recalculateAll();
-        document.getElementById('credentialsSummary').innerHTML=`<div><span class="text-slate-400">Username</span><br><b>${username}</b></div><div><span class="text-slate-400">House Name</span><br><b>${name}</b></div><div><span class="text-slate-400">House ID</span><br><b>${newHouseId}</b></div><div class="text-emerald-300">Your first forecast and appliance inputs have been saved to the PeakWise database.</div>`;
+        document.getElementById('credentialsSummary').innerHTML=`<div><span class="text-slate-400">Username</span><br><b>${username}</b></div><div><span class="text-slate-400">House Name</span><br><b>${name}</b></div><div><span class="text-slate-400">House ID</span><br><b>${newHouseId}</b></div><div class="text-emerald-300">Your first forecast and appliance inputs have been saved to the Vidyut Sanket database.</div>`;
         document.getElementById('credentialsModal').classList.remove('hidden');
         loadForecastHistory();
       } catch(error) {
@@ -851,10 +851,10 @@
         document.getElementById('housesTotalCount').textContent=String(appState.houses.length);
         document.getElementById('housesActiveName').textContent='Guest mode';
         document.getElementById('housesAccountName').textContent='Not logged in';
-        list.innerHTML='<div class="md:col-span-2 rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">Please log in with your PeakWise username and password to retrieve your registered houses from the database. <button onclick="openLoginModal()" class="ml-1 font-extrabold underline">Login now</button></div>';
+        list.innerHTML='<div class="md:col-span-2 rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">Please log in with your Vidyut Sanket username and password to retrieve your registered houses from the database. <button onclick="openLoginModal()" class="ml-1 font-extrabold underline">Login now</button></div>';
         return;
       }
-      status.textContent='Syncing with PeakWise database…';
+      status.textContent='Syncing with Vidyut Sanket database…';
       list.innerHTML='<div class="md:col-span-2 text-sm text-slate-500">Loading houses from your account…</div>';
       try{
         const me=await backendRequest('/me');
@@ -1132,12 +1132,12 @@
       te:{
         'Guest Mode Active:':'అతిథి మోడ్ సక్రియం:', 'Add appliances and inspect live bill forecasts freely. Save your home to keep its appliance list and switch between multiple properties in this browser.':'ఉపకరణాలను జోడించి బిల్లు అంచనాలను ఉచితంగా చూడండి. ఉపకరణాల జాబితాను భద్రపరచడానికి మీ ఇంటిని సేవ్ చేయండి.',
         'Predict Your Electricity Bill Before It Arrives.':'మీ విద్యుత్ బిల్లు రాకముందే అంచనా వేయండి.',
-        'VoltPulse helps households understand electricity use before the bill arrives. Select everyday appliances, enter quantity and daily usage hours, then explore estimated daily units, a 30-day bill projection and peak-demand periods—all in one simple dashboard.':'బిల్లు రాకముందే విద్యుత్ వినియోగాన్ని అర్థం చేసుకోవడానికి VoltPulse సహాయపడుతుంది. ఉపకరణాలను ఎంచుకుని, పరిమాణం మరియు రోజువారీ వినియోగ గంటలను నమోదు చేసి, రోజువారీ యూనిట్లు, 30 రోజుల బిల్లు అంచనా మరియు అత్యధిక డిమాండ్ సమయాలను చూడండి.',
+        'Vidyut Sanket helps households understand electricity use before the bill arrives. Select everyday appliances, enter quantity and daily usage hours, then explore estimated daily units, a 30-day bill projection and peak-demand periods—all in one simple dashboard.':'బిల్లు రాకముందే విద్యుత్ వినియోగాన్ని అర్థం చేసుకోవడానికి Vidyut Sanket సహాయపడుతుంది. ఉపకరణాలను ఎంచుకుని, పరిమాణం మరియు రోజువారీ వినియోగ గంటలను నమోదు చేసి, రోజువారీ యూనిట్లు, 30 రోజుల బిల్లు అంచనా మరియు అత్యధిక డిమాండ్ సమయాలను చూడండి.',
         'Daily Consumption':'రోజువారీ వినియోగం','Predicted Monthly Units':'అంచనా నెలవారీ యూనిట్లు','Estimated Monthly Bill':'అంచనా నెలవారీ బిల్లు','Peak Load Window':'అత్యధిక వినియోగ సమయం',
         'Time-Based Consumption & Appliance Breakdown':'సమయానుసార వినియోగం మరియు ఉపకరణాల వివరాలు','Time of day':'రోజులో సమయం','Time period':'సమయ విభాగం','Day':'రోజు','Month segment':'నెల భాగం','Energy consumption (kWh)':'విద్యుత్ వినియోగం (kWh)','Energy (kWh/day)':'విద్యుత్ (kWh/రోజు)','Estimated energy':'అంచనా విద్యుత్ వినియోగం','Daily consumption':'రోజువారీ వినియోగం',
         'Morning':'ఉదయం','Afternoon':'మధ్యాహ్నం','Evening':'సాయంత్రం','Night':'రాత్రి','Mon':'సోమ','Tue':'మంగళ','Wed':'బుధ','Thu':'గురు','Fri':'శుక్ర','Sat':'శని','Sun':'ఆది',
         'Current Bill Prediction':'ప్రస్తుత బిల్లు అంచనా','Predicted current bill':'ప్రస్తుత అంచనా బిల్లు','Projected units':'అంచనా యూనిట్లు','Active appliances':'క్రియాశీల ఉపకరణాలు','How to read this estimate':'ఈ అంచనాను ఎలా అర్థం చేసుకోవాలి',
-        'About VoltPulse':'VoltPulse గురించి',"Understand your home's energy before the bill arrives.":'బిల్లు రాకముందే మీ ఇంటి విద్యుత్ వినియోగాన్ని అర్థం చేసుకోండి.',
+        'About Vidyut Sanket':'Vidyut Sanket గురించి',"Understand your home's energy before the bill arrives.":'బిల్లు రాకముందే మీ ఇంటి విద్యుత్ వినియోగాన్ని అర్థం చేసుకోండి.',
         'Supported appliance types':'మద్దతు ఉన్న ఉపకరణాల రకాలు','Usage planning':'వినియోగ ప్రణాళిక','Monthly projection':'నెలవారీ అంచనా','Morning to night load':'ఉదయం నుంచి రాత్రి వరకు వినియోగం',
         'Save House':'ఇంటిని సేవ్ చేయండి','Add Appliance & Predict Energy':'ఉపకరణాన్ని జోడించి వినియోగాన్ని అంచనా వేయండి','Property Type':'ఆస్తి రకం','City / Tariff Zone':'నగరం / టారిఫ్ ప్రాంతం','Confirm & Persist House Data':'నిర్ధారించి ఇంటి వివరాలను సేవ్ చేయండి',
         'Instant Access • No Sign-Up Required to Start':'తక్షణ ప్రవేశం • ప్రారంభించడానికి నమోదు అవసరం లేదు','Start Adding Appliances':'ఉపకరణాలను జోడించడం ప్రారంభించండి','Spin-to-Save Wheel':'పొదుపు చక్రం','Live Engine Preview':'లైవ్ అంచనా ప్రివ్యూ','Guest Try-Now Mode':'అతిథి ప్రయత్న మోడ్','Projected Monthly':'అంచనా నెలవారీ వినియోగం','How is bill amount given?':'బిల్లు మొత్తం ఎలా లెక్కించారు?','Close ✕':'మూసివేయండి ✕','Pick an appliance—standard power rating is filled automatically.':'ఉపకరణాన్ని ఎంచుకోండి — ప్రామాణిక విద్యుత్ రేటింగ్ ఆటోమేటిక్‌గా నింపబడుతుంది.','Select Appliance Preset':'ఉపకరణాన్ని ఎంచుకోండి','Loading supported appliances…':'మద్దతు ఉన్న ఉపకరణాలు లోడ్ అవుతున్నాయి…','Quantity':'పరిమాణం','Hours per day':'రోజుకు గంటలు','Primary Usage Schedule':'ప్రధాన వినియోగ సమయం','Season Mode':'సీజన్ మోడ్','Normal / Mild (1.0x)':'సాధారణ / మితమైన (1.0x)','Peak Summer (+22% Cooling)':'వేసవి (+22% కూలింగ్)','Winter (+12% Heating)':'శీతాకాలం (+12% హీటింగ్)','Monsoon (+5% Humidity)':'వర్షాకాలం (+5% తేమ)','Active House Appliances':'ఇంటి క్రియాశీల ఉపకరణాలు','Appliance':'ఉపకరణం','Schedule':'షెడ్యూల్','Daily kWh':'రోజువారీ kWh','Action':'చర్య','Smart Load Alerts & Time-Shift Suggestions':'స్మార్ట్ లోడ్ హెచ్చరికలు మరియు సమయ మార్పు సూచనలు','Add appliances to detect peak vs. off-peak hours and receive load-shifting advice.':'అత్యధిక మరియు తక్కువ వినియోగ సమయాలను గుర్తించడానికి ఉపకరణాలను జోడించండి.','Analyze Morning, Afternoon, Evening, and Night load curves across Hourly, Daily, Weekly, and Monthly views.':'గంటల, రోజువారీ, వారపు మరియు నెలవారీ వీక్షణల్లో ఉదయం, మధ్యాహ్నం, సాయంత్రం మరియు రాత్రి వినియోగాన్ని విశ్లేషించండి.','Hourly (8–9 AM+)':'గంటల వారీ','Day Slots':'రోజు సమయాలు','Weekly':'వారపు','Monthly':'నెలవారీ','Energy use across the day':'రోజంతా విద్యుత్ వినియోగం','Estimated consumption for each selected time period':'ఎంచుకున్న ప్రతి సమయానికి అంచనా వినియోగం','Appliance-wise consumption':'ఉపకరణాల వారీ వినియోగం','Daily energy used by each appliance, ranked highest to lowest':'ప్రతి ఉపకరణం రోజువారీ వినియోగం — ఎక్కువ నుంచి తక్కువ వరకు','Yesterday vs. Today vs. Tomorrow Forecast Comparison':'నిన్న, ఈ రోజు మరియు రేపటి అంచనా పోలిక','Register to Save Historical Logs':'గత వినియోగ వివరాలను సేవ్ చేయడానికి నమోదు చేయండి','Time Window':'సమయ విభాగం','Yesterday (Baseline)':'నిన్న (ఆధారం)','Today (Current)':'ఈ రోజు (ప్రస్తుత)','Tomorrow (Projected)':'రేపు (అంచనా)','Status':'స్థితి','Understand what drives your bill and take practical steps to reduce it.':'మీ బిల్లును ప్రభావితం చేసే అంశాలను అర్థం చేసుకుని తగ్గించే చర్యలు తీసుకోండి.','APPLIANCE BREAKDOWN':'ఉపకరణాల వివరాలు','7-DAY ENERGY TREND':'7 రోజుల విద్యుత్ ధోరణి','ROOFTOP SOLAR POTENTIAL':'పైకప్పు సౌర విద్యుత్ అవకాశం','Actionable ways to save':'పొదుపు మార్గాలు','Interactive Gamified Savings':'ఆటల రూపంలో విద్యుత్ పొదుపు','Spin-to-Save Wheel & 30-Day Power Challenge':'పొదుపు చక్రం మరియు 30 రోజుల విద్యుత్ సవాలు','Challenge Streak':'సవాలు వరుస','Active Savings Mission':'ప్రస్తుత పొదుపు లక్ష్యం','30-Day Power Saver Challenge':'30 రోజుల విద్యుత్ పొదుపు సవాలు','Take today’s energy quiz':'ఈ రోజు విద్యుత్ క్విజ్ పూర్తి చేయండి','Level progression':'స్థాయి పురోగతి','Create a local demo account and save this home. For secure multi-device sync, connect a backend before production use.':'స్థానిక డెమో ఖాతాను సృష్టించి ఇంటిని సేవ్ చేయండి. పలు పరికరాల్లో సమకాలీకరణకు బ్యాకెండ్ అవసరం.','Generated User ID':'సృష్టించిన వినియోగదారు ID','User Name':'వినియోగదారు పేరు','House / Property Label':'ఇల్లు / ఆస్తి పేరు','Generated House ID':'సృష్టించిన ఇంటి ID','Independent House':'స్వతంత్ర ఇల్లు','Apartment / Flat':'అపార్ట్‌మెంట్ / ఫ్లాట్','Villa':'విల్లా','Small Office':'చిన్న కార్యాలయం','Create Password':'పాస్‌వర్డ్ సృష్టించండి','Live Usage Snapshot':'ప్రస్తుత వినియోగ సారాంశం','Watts Used Till Now':'ఇప్పటివరకు వినియోగించిన వాట్స్','Units Consumed Today':'ఈ రోజు వినియోగించిన యూనిట్లు','Highest Power-Consuming Appliance':'అత్యధిక విద్యుత్ వినియోగించే ఉపకరణం','Estimated monthly units':'అంచనా నెలవారీ యూనిట్లు','Projected monthly bill':'అంచనా నెలవారీ బిల్లు','Close Snapshot':'సారాంశాన్ని మూసివేయండి','Submit answer':'సమాధానాన్ని సమర్పించండి','No appliances':'ఇంకా ఉపకరణాలు లేవు','No appliances added yet. Add an appliance on the left to start predicting your bill.':'ఇంకా ఉపకరణాలు జోడించలేదు. బిల్లు అంచనా ప్రారంభించడానికి ఎడమవైపు ఉపకరణాన్ని జోడించండి.','Save your house to unlock this feature.':'ఈ ఫీచర్‌ను అన్‌లాక్ చేయడానికి మీ ఇంటిని సేవ్ చేయండి.','House saved successfully':'ఇల్లు విజయవంతంగా సేవ్ చేయబడింది','Choose an answer first.':'ముందుగా సమాధానాన్ని ఎంచుకోండి.','Correct! +50 Eco-XP — ':'సరైన సమాధానం! +50 Eco-XP — '
@@ -1145,12 +1145,12 @@
       hi:{
         'Guest Mode Active:':'अतिथि मोड सक्रिय:', 'Add appliances and inspect live bill forecasts freely. Save your home to keep its appliance list and switch between multiple properties in this browser.':'उपकरण जोड़ें और बिजली बिल का अनुमान देखें। उपकरणों की सूची सुरक्षित रखने के लिए अपना घर सेव करें।',
         'Predict Your Electricity Bill Before It Arrives.':'बिजली का बिल आने से पहले उसका अनुमान लगाएँ।',
-        'VoltPulse helps households understand electricity use before the bill arrives. Select everyday appliances, enter quantity and daily usage hours, then explore estimated daily units, a 30-day bill projection and peak-demand periods—all in one simple dashboard.':'VoltPulse परिवारों को बिल आने से पहले बिजली की खपत समझने में मदद करता है। उपकरण चुनें, उनकी संख्या और रोज़ाना उपयोग के घंटे दर्ज करें और दैनिक यूनिट, 30-दिन का बिल अनुमान तथा अधिकतम खपत का समय देखें।',
+        'Vidyut Sanket helps households understand electricity use before the bill arrives. Select everyday appliances, enter quantity and daily usage hours, then explore estimated daily units, a 30-day bill projection and peak-demand periods—all in one simple dashboard.':'Vidyut Sanket परिवारों को बिल आने से पहले बिजली की खपत समझने में मदद करता है। उपकरण चुनें, उनकी संख्या और रोज़ाना उपयोग के घंटे दर्ज करें और दैनिक यूनिट, 30-दिन का बिल अनुमान तथा अधिकतम खपत का समय देखें।',
         'Daily Consumption':'दैनिक खपत','Predicted Monthly Units':'अनुमानित मासिक यूनिट','Estimated Monthly Bill':'अनुमानित मासिक बिल','Peak Load Window':'सबसे अधिक खपत का समय',
         'Time-Based Consumption & Appliance Breakdown':'समय के अनुसार खपत और उपकरणों का विवरण','Time of day':'दिन का समय','Time period':'समय अवधि','Day':'दिन','Month segment':'महीने का भाग','Energy consumption (kWh)':'बिजली की खपत (kWh)','Energy (kWh/day)':'बिजली (kWh/दिन)','Estimated energy':'अनुमानित बिजली खपत','Daily consumption':'दैनिक खपत',
         'Morning':'सुबह','Afternoon':'दोपहर','Evening':'शाम','Night':'रात','Mon':'सोम','Tue':'मंगल','Wed':'बुध','Thu':'गुरु','Fri':'शुक्र','Sat':'शनि','Sun':'रवि',
         'Current Bill Prediction':'वर्तमान बिल का अनुमान','Predicted current bill':'अनुमानित वर्तमान बिल','Projected units':'अनुमानित यूनिट','Active appliances':'चालू उपकरण','How to read this estimate':'इस अनुमान को कैसे समझें',
-        'About VoltPulse':'VoltPulse के बारे में',"Understand your home's energy before the bill arrives.":'बिल आने से पहले अपने घर की बिजली खपत समझें।',
+        'About Vidyut Sanket':'Vidyut Sanket के बारे में',"Understand your home's energy before the bill arrives.":'बिल आने से पहले अपने घर की बिजली खपत समझें।',
         'Supported appliance types':'उपलब्ध उपकरणों के प्रकार','Usage planning':'उपयोग की योजना','Monthly projection':'मासिक अनुमान','Morning to night load':'सुबह से रात तक की खपत',
         'Save House':'घर सेव करें','Add Appliance & Predict Energy':'उपकरण जोड़ें और खपत का अनुमान लगाएँ','Property Type':'संपत्ति का प्रकार','City / Tariff Zone':'शहर / टैरिफ क्षेत्र','Confirm & Persist House Data':'पुष्टि करें और घर का डेटा सेव करें',
         'Instant Access • No Sign-Up Required to Start':'तुरंत उपयोग • शुरू करने के लिए पंजीकरण आवश्यक नहीं','Start Adding Appliances':'उपकरण जोड़ना शुरू करें','Spin-to-Save Wheel':'बचत स्पिन व्हील','Live Engine Preview':'लाइव अनुमान पूर्वावलोकन','Guest Try-Now Mode':'अतिथि परीक्षण मोड','Projected Monthly':'अनुमानित मासिक खपत','How is bill amount given?':'बिल की राशि कैसे निकाली गई?','Close ✕':'बंद करें ✕','Pick an appliance—standard power rating is filled automatically.':'उपकरण चुनें — मानक पावर रेटिंग अपने आप भरी जाएगी।','Select Appliance Preset':'उपकरण चुनें','Loading supported appliances…':'उपलब्ध उपकरण लोड हो रहे हैं…','Quantity':'मात्रा','Hours per day':'प्रतिदिन घंटे','Primary Usage Schedule':'मुख्य उपयोग समय','Season Mode':'मौसम मोड','Normal / Mild (1.0x)':'सामान्य / हल्का (1.0x)','Peak Summer (+22% Cooling)':'गर्मी (+22% कूलिंग)','Winter (+12% Heating)':'सर्दी (+12% हीटिंग)','Monsoon (+5% Humidity)':'मानसून (+5% नमी)','Active House Appliances':'घर के सक्रिय उपकरण','Appliance':'उपकरण','Schedule':'समय-सारणी','Daily kWh':'दैनिक kWh','Action':'कार्रवाई','Smart Load Alerts & Time-Shift Suggestions':'स्मार्ट लोड अलर्ट और समय बदलने के सुझाव','Add appliances to detect peak vs. off-peak hours and receive load-shifting advice.':'अधिक और कम खपत के समय पहचानने तथा उपयोग का समय बदलने के सुझाव पाने के लिए उपकरण जोड़ें।','Analyze Morning, Afternoon, Evening, and Night load curves across Hourly, Daily, Weekly, and Monthly views.':'घंटेवार, दैनिक, साप्ताहिक और मासिक दृश्यों में सुबह, दोपहर, शाम और रात की खपत का विश्लेषण करें।','Hourly (8–9 AM+)':'घंटेवार','Day Slots':'दिन के समय','Weekly':'साप्ताहिक','Monthly':'मासिक','Energy use across the day':'दिनभर बिजली की खपत','Estimated consumption for each selected time period':'चुनी गई प्रत्येक समय अवधि की अनुमानित खपत','Appliance-wise consumption':'उपकरण के अनुसार खपत','Daily energy used by each appliance, ranked highest to lowest':'प्रत्येक उपकरण की दैनिक खपत — अधिक से कम क्रम में','Yesterday vs. Today vs. Tomorrow Forecast Comparison':'कल, आज और आने वाले कल के अनुमान की तुलना','Register to Save Historical Logs':'पुराने रिकॉर्ड सेव करने के लिए पंजीकरण करें','Time Window':'समय अवधि','Yesterday (Baseline)':'कल (आधार)','Today (Current)':'आज (वर्तमान)','Tomorrow (Projected)':'आने वाला कल (अनुमान)','Status':'स्थिति','Understand what drives your bill and take practical steps to reduce it.':'अपने बिल के कारण समझें और उसे कम करने के व्यावहारिक कदम उठाएँ।','APPLIANCE BREAKDOWN':'उपकरणों का विवरण','7-DAY ENERGY TREND':'7-दिन की बिजली प्रवृत्ति','ROOFTOP SOLAR POTENTIAL':'छत पर सौर ऊर्जा की संभावना','Actionable ways to save':'बचत के उपयोगी तरीके','Interactive Gamified Savings':'खेल के माध्यम से बिजली बचत','Spin-to-Save Wheel & 30-Day Power Challenge':'बचत स्पिन व्हील और 30-दिन की बिजली चुनौती','Challenge Streak':'चुनौती की निरंतरता','Active Savings Mission':'सक्रिय बचत लक्ष्य','30-Day Power Saver Challenge':'30-दिन की बिजली बचत चुनौती','Take today’s energy quiz':'आज की ऊर्जा क्विज़ लें','Level progression':'स्तर की प्रगति','Create a local demo account and save this home. For secure multi-device sync, connect a backend before production use.':'स्थानीय डेमो खाता बनाकर घर सेव करें। कई उपकरणों में सुरक्षित सिंक के लिए बैकएंड आवश्यक है।','Generated User ID':'बनाई गई यूज़र ID','User Name':'उपयोगकर्ता का नाम','House / Property Label':'घर / संपत्ति का नाम','Generated House ID':'बनाई गई घर ID','Independent House':'स्वतंत्र मकान','Apartment / Flat':'अपार्टमेंट / फ्लैट','Villa':'विला','Small Office':'छोटा कार्यालय','Create Password':'पासवर्ड बनाएँ','Live Usage Snapshot':'लाइव उपयोग सारांश','Watts Used Till Now':'अब तक उपयोग किए गए वाट','Units Consumed Today':'आज उपयोग की गई यूनिट','Highest Power-Consuming Appliance':'सबसे अधिक बिजली उपयोग करने वाला उपकरण','Estimated monthly units':'अनुमानित मासिक यूनिट','Projected monthly bill':'अनुमानित मासिक बिल','Close Snapshot':'सारांश बंद करें','Submit answer':'उत्तर जमा करें','No appliances':'अभी कोई उपकरण नहीं','No appliances added yet. Add an appliance on the left to start predicting your bill.':'अभी उपकरण नहीं जोड़े गए। बिल का अनुमान शुरू करने के लिए बाईं ओर उपकरण जोड़ें।','Save your house to unlock this feature.':'इस सुविधा को अनलॉक करने के लिए अपना घर सेव करें।','House saved successfully':'घर सफलतापूर्वक सेव हुआ','Choose an answer first.':'पहले एक उत्तर चुनें।','Correct! +50 Eco-XP — ':'सही! +50 Eco-XP — '

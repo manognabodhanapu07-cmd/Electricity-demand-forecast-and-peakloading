@@ -129,3 +129,39 @@ body { margin:0; }
 .actual-bill-file { color: #cbd5e1 !important; background: #0b1725 !important; }
 .actual-bill-file::file-selector-button { margin-right: 12px; border: 0; border-radius: 8px; padding: 8px 12px; background: #1e3a4c; color: #f8fafc; font-weight: 800; cursor: pointer; }
 .actual-bill-file::file-selector-button:hover { background: #28516a; }
+
+
+/* Targeted deep navy + blue + teal treatment requested for Vidyut Sanket */
+.forecast-explanation {
+  background: #101D3A;
+  border: 1px solid #173B5E;
+  color: #D7EAF2;
+}
+.forecast-explanation .insight-kicker {
+  color: #5CCFC1;
+}
+.forecast-explanation h3 {
+  color: #F1F7FC;
+}
+.forecast-explanation p {
+  color: #C7D9E8;
+}
+.forecast-explanation .forecast-note {
+  background: #164E63;
+  border: 1px solid #236B7A;
+  color: #E2F5F4 !important;
+}
+#housesInfoNote {
+  background: #101D3A;
+  border-color: #173B5E;
+  color: #D7EAF2;
+}
+#housesInfoNote > div > i {
+  color: #5CCFC1;
+}
+#housesInfoNote h3 {
+  color: #F1F7FC;
+}
+#housesInfoNote p {
+  color: #C7D9E8;
+}

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VoltPulse — Smart Home Energy Consumption & Bill Prediction</title>
+  <title>Vidyut Sanket — Smart Home Energy Consumption & Bill Prediction</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
@@ -12,12 +12,12 @@
 </head>
 <body class="antialiased">
 
-  <!-- Compact VoltPulse header -->
+  <!-- Compact Vidyut Sanket header -->
   <header class="vp-header">
     <div class="vp-brand">
       <div class="vp-logo"><i class="fa-solid fa-bolt"></i></div>
       <div class="vp-brand-copy">
-        <div class="vp-brand-line"><span class="vp-brand-name">VoltPulse</span><span class="vp-brand-tag">Smart Energy AI</span></div>
+        <div class="vp-brand-line"><span class="vp-brand-name">Vidyut Sanket</span><span class="vp-brand-tag">Smart Energy AI</span></div>
         <div class="vp-greeting-line"><span id="dynamicGreeting">Good Morning</span><span class="vp-greeting-dot">•</span><span id="todayDate"></span></div>
         <div class="vp-header-note">NOTE: Your energy and bill values are estimates based on the appliances and usage you enter.</div>
       </div>
@@ -65,7 +65,7 @@
           Predict Your Electricity Bill Before It Arrives.
         </h1>
         <p class="text-slate-300 text-base sm:text-lg max-w-2xl leading-relaxed">
-          VoltPulse helps households understand electricity use before the bill arrives. Select everyday appliances, enter quantity and daily usage hours, then explore estimated daily units, a 30-day bill projection and peak-demand periods—all in one simple dashboard.
+          Vidyut Sanket helps households understand electricity use before the bill arrives. Select everyday appliances, enter quantity and daily usage hours, then explore estimated daily units, a 30-day bill projection and peak-demand periods—all in one simple dashboard.
         </p>
         <div class="flex flex-wrap gap-3 pt-1">
           <a href="#workspace" onclick="showPage('appliances')" class="px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition flex items-center gap-2">
@@ -275,7 +275,7 @@
 
       <div id="backendForecastPanel" class="rounded-2xl border border-emerald-300/30 bg-slate-900 p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <div><h3 class="text-lg font-extrabold text-emerald-300">PeakWise ML Forecast</h3><p class="text-xs text-slate-300">Live result from your FastAPI forecasting model</p></div>
+          <div><h3 class="text-lg font-extrabold text-emerald-300">Vidyut Sanket ML Forecast</h3><p class="text-xs text-slate-300">Live result from your FastAPI forecasting model</p></div>
           <div class="flex items-center gap-2"><label for="forecastHorizon" class="text-sm font-bold text-slate-200">Predict for</label><select id="forecastHorizon" class="rounded-lg bg-slate-800 border border-slate-600 px-3 py-2 text-white"><option value="1">Next 1 hour</option><option value="12" selected>Next 12 hours</option><option value="24">Next 24 hours</option></select><button type="button" onclick="runBackendForecast({saveToAccount:true})" class="rounded-lg bg-emerald-500 hover:bg-emerald-400 px-4 py-2 text-sm font-extrabold text-slate-950">Run Forecast</button></div>
         </div>
         <p id="backendForecastStatus" class="text-sm text-slate-300">Add one or more appliances, then run your first forecast.</p>
@@ -290,10 +290,10 @@
 
       <section id="forecastHistoryPanel" class="rounded-2xl border border-sky-300/25 bg-slate-900 p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <div><h3 class="text-lg font-extrabold text-sky-300">Saved Forecast History</h3><p class="text-xs text-slate-300 mt-1">Prediction records retrieved from your PeakWise database for the selected house</p></div>
+          <div><h3 class="text-lg font-extrabold text-sky-300">Saved Forecast History</h3><p class="text-xs text-slate-300 mt-1">Prediction records retrieved from your Vidyut Sanket database for the selected house</p></div>
           <button type="button" onclick="loadForecastHistory()" class="rounded-lg border border-slate-600 bg-slate-800 hover:bg-slate-700 px-4 py-2 text-sm font-bold text-white"><i class="fa-solid fa-rotate mr-2"></i>Refresh History</button>
         </div>
-        <p id="forecastHistoryStatus" class="text-sm text-slate-300">Log in to view forecasts saved to your PeakWise account.</p>
+        <p id="forecastHistoryStatus" class="text-sm text-slate-300">Log in to view forecasts saved to your Vidyut Sanket account.</p>
         <div class="overflow-x-auto">
           <table class="w-full min-w-[680px] text-left text-sm">
             <thead class="text-[11px] uppercase tracking-wide text-slate-400 border-b border-slate-700"><tr><th class="py-3 pr-3">Prediction ID</th><th class="px-3 py-3">Horizon</th><th class="px-3 py-3">Predicted energy</th><th class="px-3 py-3">Estimated bill</th><th class="px-3 py-3">Tariff</th><th class="py-3 pl-3">Prediction date</th></tr></thead>
@@ -432,7 +432,7 @@
 
     <!-- Separate current bill prediction page -->
     <section id="billingPage" class="glass-card rounded-3xl p-6 sm:p-8 space-y-5">
-      <div><p class="text-xs uppercase tracking-widest font-extrabold text-emerald-300">VoltPulse • Billing desk</p><p class="text-xs text-emerald-200 mt-1">Telangana domestic estimate · registered-house usage projection</p><h2 data-i18n="billTitle" class="text-2xl sm:text-3xl font-extrabold mt-2">Current Bill Prediction</h2><p class="text-sm text-slate-400 mt-2">For signed-in houses, this uses explicitly saved daily appliance usage and projects the logged-day average across the month. It is an energy-charge estimate, not a meter reading or complete utility bill.</p></div>
+      <div><p class="text-xs uppercase tracking-widest font-extrabold text-emerald-300">Vidyut Sanket • Billing desk</p><p class="text-xs text-emerald-200 mt-1">Telangana domestic estimate · registered-house usage projection</p><h2 data-i18n="billTitle" class="text-2xl sm:text-3xl font-extrabold mt-2">Current Bill Prediction</h2><p class="text-sm text-slate-400 mt-2">For signed-in houses, this uses explicitly saved daily appliance usage and projects the logged-day average across the month. It is an energy-charge estimate, not a meter reading or complete utility bill.</p></div>
       <div class="grid md:grid-cols-3 gap-4"><div class="rounded-2xl bg-slate-900 border border-slate-700 p-5"><div class="text-xs text-slate-400">Projected energy charge</div><div id="billingCurrentAmount" class="text-3xl font-extrabold text-emerald-300 mt-2">₹0</div></div><div class="rounded-2xl bg-slate-900 border border-slate-700 p-5"><div class="text-xs text-slate-400">Projected units</div><div id="billingCurrentUnits" class="text-2xl font-extrabold text-white mt-2">0 kWh</div></div><div class="rounded-2xl bg-slate-900 border border-slate-700 p-5"><div class="text-xs text-slate-400">Active appliances</div><div id="billingApplianceCount" class="text-2xl font-extrabold text-white mt-2">0</div></div></div>
       <div class="rounded-2xl bg-slate-900 border border-slate-700 p-5"><h3 class="font-bold text-white">How to read this estimate</h3><p class="text-sm text-slate-300 mt-2">For a signed-in house, the dashboard and this page use the same backend projection: saved daily appliance usage is averaged across logged days, projected across the month, and priced using the applicable domestic energy slabs. This displayed amount is the energy charge only; fixed/customer charges, electricity duty and FSA/FCA are excluded. Your sample bill (191 units = ₹932) includes those additional components, so its total should not be compared directly with an energy-only estimate.</p><button onclick="toggleBillBreakdown()" class="mt-4 text-sm text-emerald-300 underline">Show complete bill calculation</button></div>
       <section id="billBreakdownPanel" class="hidden rounded-2xl bg-white border border-emerald-200 border-l-4 border-l-emerald-500 p-6 shadow-sm">
@@ -446,14 +446,14 @@
           <div>
             <p class="text-xs uppercase tracking-widest font-extrabold text-emerald-300">Actual consumption • Bill records</p>
             <h3 class="text-xl sm:text-2xl font-extrabold text-white mt-1">Upload Electricity Bill</h3>
-            <p class="text-sm text-slate-300 mt-2 max-w-3xl">Enter the actual kWh printed on your electricity bill and upload its PDF or image. VoltPulse compares it with saved appliance usage for the same billing dates.</p>
+            <p class="text-sm text-slate-300 mt-2 max-w-3xl">Enter the actual kWh printed on your electricity bill and upload its PDF or image. Vidyut Sanket compares it with saved appliance usage for the same billing dates.</p>
           </div>
           <span id="actualBillHouseLabel" class="rounded-full border border-emerald-700 bg-emerald-950 px-3 py-1.5 text-xs font-bold text-emerald-200">Active house: —</span>
         </div>
 
         <div class="rounded-xl border border-sky-800 bg-sky-950/50 p-3 text-xs leading-relaxed text-sky-100">
           <i class="fa-solid fa-circle-info mr-1"></i>
-          The PDF/image is stored as an attachment; kWh and amount are entered manually from the bill. VoltPulse does not automatically read bill values from the file. Uploads are limited to PDF, PNG or JPG files up to 10 MB.
+          The PDF/image is stored as an attachment; kWh and amount are entered manually from the bill. Vidyut Sanket does not automatically read bill values from the file. Uploads are limited to PDF, PNG or JPG files up to 10 MB.
         </div>
 
         <form id="actualBillUploadForm" onsubmit="handleActualBillUpload(event)" class="grid md:grid-cols-2 gap-4">
@@ -504,7 +504,7 @@
     <section id="homeProjectIntro" class="rounded-3xl bg-gradient-to-r from-slate-900 via-slate-800 to-emerald-950 text-white p-6 sm:p-8 shadow-xl">
       <div class="grid md:grid-cols-12 gap-6 items-center">
         <div class="md:col-span-8">
-          <p class="text-xs uppercase tracking-[.22em] text-emerald-300 font-extrabold">About VoltPulse</p>
+          <p class="text-xs uppercase tracking-[.22em] text-emerald-300 font-extrabold">About Vidyut Sanket</p>
           <h2 class="text-2xl sm:text-3xl font-extrabold mt-2">Plan your home's energy, around the clock.</h2>
           <p class="text-sm sm:text-base text-slate-300 leading-relaxed mt-3">A simpler way to understand and plan your household electricity use, any time of day.</p>
         </div>
@@ -517,7 +517,7 @@
     <section id="housesPage" class="hidden space-y-6">
       <div class="rounded-3xl bg-gradient-to-r from-slate-950 via-slate-900 to-emerald-950 text-white p-6 sm:p-8 shadow-xl">
         <div class="flex flex-wrap items-start justify-between gap-4">
-          <div><p class="text-xs uppercase tracking-[.22em] font-extrabold text-emerald-300">PeakWise account</p><h2 class="text-2xl sm:text-3xl font-extrabold mt-2">Manage Your Houses</h2><p class="text-sm text-slate-300 mt-2 max-w-2xl">View the homes linked to your account, switch the active house, and keep each house's appliances and forecast history separate.</p></div>
+          <div><p class="text-xs uppercase tracking-[.22em] font-extrabold text-emerald-300">Vidyut Sanket account</p><h2 class="text-2xl sm:text-3xl font-extrabold mt-2">Manage Your Houses</h2><p class="text-sm text-slate-300 mt-2 max-w-2xl">View the homes linked to your account, switch the active house, and keep each house's appliances and forecast history separate.</p></div>
           <div class="flex flex-wrap gap-2"><button onclick="loadHousesPage()" class="rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm font-bold hover:bg-white/15"><i class="fa-solid fa-rotate mr-2"></i>Refresh</button><button onclick="openAddHouseFromPage()" class="rounded-xl bg-emerald-400 px-4 py-2.5 text-sm font-extrabold text-slate-950 hover:bg-emerald-300"><i class="fa-solid fa-plus mr-2"></i>Add House</button></div>
         </div>
       </div>
@@ -527,7 +527,7 @@
         <div class="rounded-2xl border border-slate-200 bg-white p-5"><p class="text-xs font-bold uppercase tracking-wide text-slate-500">Account</p><p id="housesAccountName" class="mt-2 text-lg font-extrabold text-slate-900">Not logged in</p></div>
       </div>
       <div class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm"><div class="flex flex-wrap items-center justify-between gap-3"><div><h3 class="text-lg font-extrabold text-slate-900">Your linked houses</h3><p class="text-sm text-slate-500 mt-1">Choose a house to make it active in Appliances, Forecasting and Billing.</p></div><span id="housesLoadStatus" class="text-xs font-semibold text-slate-500">Loading house details…</span></div><div id="housesList" class="mt-5 grid md:grid-cols-2 gap-4"><div class="text-sm text-slate-500">Loading…</div></div></div>
-      <div class="rounded-2xl border border-sky-200 bg-sky-50 p-5"><div class="flex gap-3"><i class="fa-solid fa-circle-info text-sky-700 mt-0.5"></i><div><h3 class="font-extrabold text-sky-950">How house selection works</h3><p class="text-sm text-sky-900 mt-1">When you switch houses, VoltPulse changes the active appliance workspace and loads forecast history for that house. Forecasts are saved to the selected house when you are logged in.</p></div></div></div>
+      <div id="housesInfoNote" class="rounded-2xl border p-5"><div class="flex gap-3"><i class="fa-solid fa-circle-info mt-0.5"></i><div><h3 class="font-extrabold">How house selection works</h3><p class="text-sm mt-1">When you switch houses, Vidyut Sanket changes the active appliance workspace and loads forecast history for that house. Forecasts are saved to the selected house when you are logged in.</p></div></div></div>
     </section>
 
   </main>
@@ -541,7 +541,7 @@
         <h3 id="registerModalTitle" class="text-lg font-extrabold text-slate-900">Save & Register Your House</h3>
         <button onclick="closeRegisterModal()" class="text-slate-400 hover:text-slate-700 text-lg">✕</button>
       </div>
-      <p id="registerModalDescription" class="text-xs text-slate-400">Create a PeakWise account to save your first forecast and appliance inputs in the database. Use your username and password to sign in on another device.</p>
+      <p id="registerModalDescription" class="text-xs text-slate-400">Create a Vidyut Sanket account to save your first forecast and appliance inputs in the database. Use your username and password to sign in on another device.</p>
       <form onsubmit="handleRegisterHouse(event)" class="space-y-3">
         <div><label class="block text-xs font-bold text-slate-300 mb-1">Username (3–100 characters)</label><input type="text" id="regOwnerName" minlength="3" maxlength="100" placeholder="Choose a username" required class="w-full rounded-xl border border-slate-600 bg-slate-900 px-3 py-2 text-sm" /></div>
         <div>
@@ -611,8 +611,8 @@
     </div>
   </div>
 
-  <div id="credentialsModal" class="hidden fixed inset-0 z-[60] bg-slate-950/80 flex items-center justify-center p-4"><div class="modal-panel rounded-2xl max-w-md w-full p-6 space-y-3"><h3 class="text-xl font-extrabold text-emerald-300">House saved successfully</h3><p class="text-xs text-slate-400">Your account and first forecast are saved in the PeakWise database. Keep your password private.</p><div id="credentialsSummary" class="rounded-xl bg-slate-950 p-4 text-sm space-y-2"></div><button onclick="closeCredentialsModal()" class="w-full bg-emerald-500 text-slate-950 rounded-xl py-2 font-bold">I’ve saved my details</button></div></div>
-  <div id="loginModal" class="hidden fixed inset-0 z-[60] bg-slate-950/80 flex items-center justify-center p-4"><div class="modal-panel rounded-2xl max-w-md w-full p-6 space-y-3"><div class="flex justify-between"><h3 class="font-extrabold text-lg">Login / Sync Saved Homes</h3><button onclick="closeLoginModal()">✕</button></div><p class="text-xs text-slate-400">Sign in with the username and password you registered with PeakWise.</p><input id="loginUserId" placeholder="Username" class="w-full rounded-xl border border-slate-600 bg-slate-900 p-3 text-sm"/><input id="loginPassword" type="password" placeholder="Password" class="w-full rounded-xl border border-slate-600 bg-slate-900 p-3 text-sm"/><button onclick="loginLocalAccount()" class="w-full rounded-xl bg-sky-600 py-2.5 font-bold">Login & Sync Homes</button></div></div>
+  <div id="credentialsModal" class="hidden fixed inset-0 z-[60] bg-slate-950/80 flex items-center justify-center p-4"><div class="modal-panel rounded-2xl max-w-md w-full p-6 space-y-3"><h3 class="text-xl font-extrabold text-emerald-300">House saved successfully</h3><p class="text-xs text-slate-400">Your account and first forecast are saved in the Vidyut Sanket database. Keep your password private.</p><div id="credentialsSummary" class="rounded-xl bg-slate-950 p-4 text-sm space-y-2"></div><button onclick="closeCredentialsModal()" class="w-full bg-emerald-500 text-slate-950 rounded-xl py-2 font-bold">I’ve saved my details</button></div></div>
+  <div id="loginModal" class="hidden fixed inset-0 z-[60] bg-slate-950/80 flex items-center justify-center p-4"><div class="modal-panel rounded-2xl max-w-md w-full p-6 space-y-3"><div class="flex justify-between"><h3 class="font-extrabold text-lg">Login / Sync Saved Homes</h3><button onclick="closeLoginModal()">✕</button></div><p class="text-xs text-slate-400">Sign in with the username and password you registered with Vidyut Sanket.</p><input id="loginUserId" placeholder="Username" class="w-full rounded-xl border border-slate-600 bg-slate-900 p-3 text-sm"/><input id="loginPassword" type="password" placeholder="Password" class="w-full rounded-xl border border-slate-600 bg-slate-900 p-3 text-sm"/><button onclick="loginLocalAccount()" class="w-full rounded-xl bg-sky-600 py-2.5 font-bold">Login & Sync Homes</button></div></div>
   <div id="quizModal" class="hidden fixed inset-0 z-[60] bg-slate-950/80 flex items-center justify-center p-4"><div class="modal-panel rounded-2xl max-w-md w-full p-6 space-y-4"><div class="flex justify-between"><h3 class="font-extrabold text-lg">Today’s Energy-Saving Quiz</h3><button onclick="closeDailyQuiz()">✕</button></div><p id="quizQuestion" class="text-sm font-semibold"></p><div id="quizOptions" class="space-y-2"></div><p id="quizFeedback" class="text-xs text-emerald-300"></p><button id="quizSubmit" onclick="submitDailyQuiz()" class="w-full rounded-xl bg-emerald-500 py-2.5 text-slate-950 font-extrabold">Submit answer</button></div></div>
   <div id="treeRewardModal" class="hidden fixed inset-0 z-[60] bg-slate-950/80 flex items-center justify-center p-4"><div class="modal-panel rounded-2xl max-w-md w-full p-7 text-center space-y-3"><div class="text-5xl">🌳🎉</div><h3 class="text-xl font-extrabold text-emerald-300">Congratulations!</h3><p class="text-sm">You have completed your 30-day streak. We will be planting 5 trees in your name for your achievement!</p><button onclick="document.getElementById('treeRewardModal').classList.add('hidden')" class="bg-emerald-500 text-slate-950 font-bold rounded-xl px-5 py-2">Amazing!</button></div></div>
 
