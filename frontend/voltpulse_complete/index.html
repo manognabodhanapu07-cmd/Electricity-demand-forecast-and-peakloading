@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoltPulse — Smart Home Energy Consumption & Bill Prediction</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+  
+</head>
+<body class="antialiased">
+
+  <!-- Compact VoltPulse header -->
+  <header class="vp-header">
+    <div class="vp-brand">
+      <div class="vp-logo"><i class="fa-solid fa-bolt"></i></div>
+      <div class="vp-brand-copy">
+        <div class="vp-brand-line"><span class="vp-brand-name">VoltPulse</span><span class="vp-brand-tag">Smart Energy AI</span></div>
+        <div class="vp-greeting-line"><span id="dynamicGreeting">Good Morning</span><span class="vp-greeting-dot">•</span><span id="todayDate"></span></div>
+        <div class="vp-header-note">NOTE: Your energy and bill values are estimates based on the appliances and usage you enter.</div>
+      </div>
+    </div>
+    <div class="vp-header-actions">
+      <select id="languageSelect" aria-label="Choose language" onchange="setLanguage(this.value)" class="vp-language"><option value="en">English</option><option value="te">తెలుగు</option><option value="hi">हिन्दी</option></select>
+      <div class="vp-home-switch"><i class="fa-solid fa-house-signal"></i><span>Active Home:</span><select id="houseSelector" onchange="switchHouse(this.value)"><option value="guest">None (Guest Mode)</option></select></div>
+      <button onclick="removeActiveHouse()" class="vp-header-btn remove-home">Remove House</button>
+      <button onclick="openSnapshotPopup()" title="Live Usage Snapshot" class="vp-header-btn snapshot"><i class="fa-solid fa-gauge-high"></i> Live Snapshot <span class="live-dot"></span></button>
+      <button id="loginSyncButton" onclick="handleLoginButtonClick()" class="vp-header-btn login">Login / Sync Homes</button>
+      <button id="primaryHouseBtn" onclick="openRegisterModal('save')" class="vp-header-btn save"><i class="fa-solid fa-bookmark"></i><span id="primaryHouseBtnText">Save House</span></button>
+      <button id="addAnotherHouseBtn" onclick="openRegisterModal('add')" class="hidden vp-header-btn add-home"><i class="fa-solid fa-plus"></i> Add House</button>
+    </div>
+  </header>
+
+  <div class="app-layout">
+    <aside class="vp-sidebar">
+      <div class="sidebar-heading">WORKSPACE</div>
+      <nav id="pageNav" class="sidebar-nav">
+        <button class="page-tab active-tab" data-page="home" onclick="showPage('home')"><i class="fa-solid fa-house"></i><span data-i18n="navHome">Home</span></button>
+        <button class="page-tab" data-page="appliances" onclick="showPage('appliances')"><i class="fa-solid fa-plug"></i><span data-i18n="navAppliances">Appliances</span></button>
+        <button class="page-tab" data-page="forecasting" onclick="showPage('forecasting')"><i class="fa-solid fa-chart-line"></i><span data-i18n="navForecast">Forecasting</span></button>
+        <button class="page-tab" data-page="houses" onclick="showPage('houses')"><i class="fa-solid fa-house-chimney-user"></i><span>Houses</span></button>
+        <button class="page-tab gated-tab" data-page="billing" onclick="showPage('billing')"><i class="fa-solid fa-receipt"></i><span data-i18n="navBilling">Billing Prediction</span><i class="fa-solid fa-lock lock-icon"></i></button>
+        <button class="page-tab gated-tab" data-page="analytics" onclick="showPage('analytics')"><i class="fa-solid fa-chart-area"></i><span data-i18n="navInsights">Energy Insights</span><i class="fa-solid fa-lock lock-icon"></i></button>
+        <button class="page-tab gated-tab" data-page="challenges" onclick="showPage('challenges')"><i class="fa-solid fa-trophy"></i><span data-i18n="navChallenges">Challenges</span><i class="fa-solid fa-lock lock-icon"></i></button>
+      </nav>
+      <div class="sidebar-foot"><i class="fa-solid fa-leaf"></i><span>Smarter energy.<br/>Better living.</span></div>
+    </aside>
+    <div class="main-content">
+      <!-- Guest mode notification -->
+      <div id="guestBanner" class="bg-amber-50 border-b border-amber-200 px-4 py-2.5">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+          <div class="flex items-center gap-2 text-amber-900"><i class="fa-solid fa-circle-info text-amber-600"></i><span><strong>Guest Mode Active:</strong> Add appliances and inspect live bill forecasts freely. Save your home to keep its appliance list and switch between multiple properties in this browser.</span></div>
+          <button onclick="openRegisterModal('save')" class="font-bold text-amber-900 underline hover:text-amber-700">Register House Now →</button>
+        </div>
+      </div>
+  <section id="heroSection" class="relative overflow-hidden bg-gradient-to-b from-slate-900 via-slate-900 to-slate-800 text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 grid lg:grid-cols-12 gap-10 items-center">
+      <div class="lg:col-span-7 space-y-5">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-semibold">
+          <i class="fa-solid fa-sparkles"></i> Instant Access • No Sign-Up Required to Start
+        </div>
+        <h1 data-i18n="heroTitle" class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
+          Predict Your Electricity Bill Before It Arrives.
+        </h1>
+        <p class="text-slate-300 text-base sm:text-lg max-w-2xl leading-relaxed">
+          VoltPulse helps households understand electricity use before the bill arrives. Select everyday appliances, enter quantity and daily usage hours, then explore estimated daily units, a 30-day bill projection and peak-demand periods—all in one simple dashboard.
+        </p>
+        <div class="flex flex-wrap gap-3 pt-1">
+          <a href="#workspace" onclick="showPage('appliances')" class="px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition flex items-center gap-2">
+            <i class="fa-solid fa-plug-circle-plus"></i> Start Adding Appliances
+          </a>
+          <a href="#gameHub" onclick="showPage('challenges')" class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold text-sm transition flex items-center gap-2">
+            <i class="fa-solid fa-dharmachakra text-amber-400"></i> Spin-to-Save Wheel
+          </a>
+        </div>
+        <div class="grid grid-cols-3 gap-4 pt-4 border-t border-white/10 max-w-lg">
+          <div>
+            <div class="text-xl font-extrabold text-emerald-400">0 Sec</div>
+            <div class="text-xs text-slate-400">Login Friction</div>
+          </div>
+          <div>
+            <div class="text-xl font-extrabold text-sky-400">4 Slots</div>
+            <div class="text-xs text-slate-400">Morning to Night Split</div>
+          </div>
+          <div>
+            <div class="text-xl font-extrabold text-amber-400">Up to 25%</div>
+            <div class="text-xs text-slate-400">Bill Reduction Target</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Visual Hero Card with Real-World Smart Home Photography & Live Preview -->
+      <div class="lg:col-span-5">
+        <div class="relative rounded-2xl overflow-hidden border border-white/15 shadow-2xl bg-slate-800">
+          <img src="assets/volt-pulse-home.webp" alt="Modern smart home cutaway illustration" class="hero-home-image" />
+          <div class="p-5 bg-gradient-to-t from-slate-950 via-slate-900/95 to-slate-900/80 -mt-12 relative">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Live Engine Preview</span>
+              <span id="heroModeBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-semibold">Guest Try-Now Mode</span>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="p-3 rounded-xl bg-white/5 border border-white/10">
+                <div class="text-xs text-slate-400">Projected Monthly</div>
+                <div id="heroUnits" class="text-xl font-extrabold text-white mt-0.5">0.0 kWh</div>
+              </div>
+              <div class="p-3 rounded-xl bg-white/5 border border-white/10">
+                <div class="text-xs text-slate-400">Estimated Bill</div>
+                <div id="heroBill" class="text-xl font-extrabold text-emerald-400 mt-0.5">₹0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Navigation styling -->
+  
+  
+
+  <!-- Main Application Workspace -->
+  <main id="workspace" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Top KPI Strip -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="glass-card rounded-2xl p-5 shadow-sm">
+        <div class="flex items-center justify-between text-slate-500 text-xs font-bold uppercase">
+          <span>Daily Consumption</span>
+          <i class="fa-solid fa-plug text-emerald-600 text-base"></i>
+        </div>
+        <div id="kpiDailyKwh" class="text-2xl font-extrabold text-slate-900 mt-2">0.00 kWh</div>
+        <div id="kpiDailyWatts" class="text-xs text-slate-500 mt-1">0 Wh / day across 0 appliances</div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-5 shadow-sm">
+        <div class="flex items-center justify-between text-slate-500 text-xs font-bold uppercase">
+          <span>Projected Monthly Units</span>
+          <i class="fa-solid fa-calendar-days text-sky-600 text-base"></i>
+        </div>
+        <div id="kpiMonthlyKwh" class="text-2xl font-extrabold text-slate-900 mt-2">0.0 kWh</div>
+        <div id="kpiForecastNote" class="text-xs text-sky-700 font-medium mt-1">Guest preview · saved-usage projection after login</div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-5 shadow-sm">
+        <div class="flex items-center justify-between text-slate-500 text-xs font-bold uppercase">
+          <span>Estimated Monthly Energy Charge</span>
+          <i class="fa-solid fa-indian-rupee-sign text-amber-600 text-base"></i>
+        </div>
+        <div id="kpiMonthlyBill" class="text-2xl font-extrabold text-emerald-600 mt-2">₹0</div>
+        <button onclick="showPage('billing')" class="text-xs text-slate-600 underline hover:text-slate-900 mt-1 font-semibold">View bill details →</button>
+      </div>
+
+      <div class="glass-card rounded-2xl p-5 shadow-sm">
+        <div class="flex items-center justify-between text-slate-500 text-xs font-bold uppercase">
+          <span>Peak Load Window</span>
+          <i class="fa-solid fa-fire-flame-curved text-rose-500 text-base"></i>
+        </div>
+        <div id="kpiPeakWindow" class="text-2xl font-extrabold text-slate-900 mt-2">—</div>
+        <div id="kpiLowWindow" class="text-xs text-slate-500 mt-1">Lowest usage: —</div>
+      </div>
+    </section>
+
+    <!-- Inline Appliance Entry + Active Appliances List -->
+    <section class="grid lg:grid-cols-12 gap-6">
+      <!-- Add Appliance Form (No Wattage Needed!) -->
+      <div class="lg:col-span-5 glass-card rounded-2xl p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 data-i18n="addAppliance" class="text-lg font-extrabold text-slate-900">Add Household Appliance</h2>
+            <p class="text-xs text-slate-500">Pick an appliance—standard power rating is filled automatically.</p>
+          </div>
+          <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700">Auto-Wattage</span>
+        </div>
+
+        <div class="rounded-xl p-3 instruction-step space-y-2">
+          <div class="text-xs font-extrabold text-emerald-300">NEW HERE? THREE QUICK STEPS</div>
+          <div class="grid sm:grid-cols-3 gap-2 text-xs text-slate-200"><div><b class="text-emerald-300">Step 1</b><br/>Select your room / appliance</div><div><b class="text-emerald-300">Step 2</b><br/>Set quantity and daily usage hours</div><div><b class="text-emerald-300">Step 3</b><br/>View your live cost forecast</div></div>
+        </div>
+        <div class="rounded-xl overflow-hidden border border-slate-600"><img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1100&q=85" alt="Modern energy-efficient smart home interior" class="w-full h-36 object-cover"/><div class="px-3 py-2 text-xs text-emerald-200 bg-slate-900">Smart-home energy planning — understand usage room by room.</div></div>
+        <form id="applianceForm" onsubmit="handleAddAppliance(event)" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Select Appliance Preset</label>
+            <select id="presetSelect" onchange="applyAppliancePreset()" class="w-full rounded-xl border-2 border-slate-300 px-4 py-3 text-base font-semibold text-slate-900 bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              <option value="">Loading supported appliances…</option>
+            </select>
+            <p id="appliancePowerHint" class="text-xs text-emerald-700 mt-1 font-semibold">Standard power rating is applied automatically from the appliance catalogue.</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div class="min-w-0">
+              <label for="applianceQty" class="block text-sm font-extrabold text-slate-800 mb-2">Quantity</label>
+              <input type="number" id="applianceQty" value="1" min="1" max="50" required class="w-full min-h-12 rounded-xl border-2 border-slate-300 bg-white px-4 py-3 text-base font-bold text-slate-900 focus:border-emerald-500 focus:outline-none" />
+            </div>
+            <div class="min-w-0">
+              <label for="applianceHours" class="block text-sm font-extrabold text-slate-800 mb-2">Hours per day</label>
+              <input type="number" id="applianceHours" value="6" min="0.25" max="24" step="0.25" required class="w-full min-h-12 rounded-xl border-2 border-slate-300 bg-white px-4 py-3 text-base font-bold text-slate-900 focus:border-emerald-500 focus:outline-none" />
+            </div>
+          </div>
+          <input type="hidden" id="applianceWatts" value="1500" />
+
+          <input type="hidden" id="applianceSchedule" value="Night" />
+          <input type="hidden" id="seasonSelector" value="1.0" />
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button type="submit" class="w-full min-h-12 px-3 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-sm transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-chart-line"></i> Add Appliance & Predict Energy
+            </button>
+            <button type="button" onclick="openRegisterModal(appState.houses.length ? 'add' : 'save')" class="w-full min-h-12 px-3 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm shadow-sm transition flex items-center justify-center gap-2 border border-slate-700">
+              <i class="fa-solid fa-house-circle-check"></i> Save House
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-500 text-center">Click <b>Save House</b> to open registration and save your appliance list.</p>
+        </form>
+
+
+      </div>
+
+      <!-- Configured Appliances Table -->
+      <div class="lg:col-span-7 glass-card rounded-2xl p-6 shadow-sm flex flex-col justify-between">
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-900">Active House Appliances</h2>
+              <p class="text-xs text-slate-500">Structured JSON model: <code class="text-emerald-700">appliance_name, power_rating_watts, quantity, daily_usage_hours</code></p>
+            </div>
+            <button onclick="loadDemoHousePreset()" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+              + Load Sample 3BHK Setup
+            </button>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
+                  <th class="py-2.5 pr-3">Appliance</th>
+                  <th class="py-2.5 px-2">Rating × Qty</th>
+                  <th class="py-2.5 px-2">Schedule</th>
+                  <th class="py-2.5 px-2">Daily kWh</th>
+                  <th class="py-2.5 px-2">Est. Mo. Cost</th>
+                  <th class="py-2.5 pl-2 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="applianceTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Smart Peak/Low Suggestions & Alerts -->
+        <div id="smartAlertsBox" class="mt-5 p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <div class="flex items-center gap-2 text-xs font-extrabold text-slate-800 uppercase">
+            <i class="fa-solid fa-bell text-amber-500"></i> Smart Load Alerts & Time-Shift Suggestions
+          </div>
+          <p id="smartAlertText" class="text-xs text-slate-600 leading-relaxed">Add appliances to detect peak vs. off-peak hours and receive load-shifting advice.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Time-Based Energy Consumption Dashboard -->
+    <section class="glass-card rounded-2xl p-6 shadow-sm space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 data-i18n="forecastTitle" class="text-xl font-extrabold text-slate-900">Time-Based Consumption & Appliance Breakdown</h2>
+          <p class="text-xs text-slate-500">Analyze Morning, Afternoon, Evening, and Night load curves across Hourly, Daily, Weekly, and Monthly views.</p>
+        </div>
+        <button onclick="openRegisterModal(appState.houses.length ? 'add' : 'save')" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-extrabold shadow"> <i class="fa-solid fa-house-circle-check mr-2"></i><span id="forecastSaveLabel">Save House</span></button>
+        <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+          <button onclick="setChartTimeframe('hourly')" id="tf-hourly" class="tf-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm">Hourly (8–9 AM+)</button>
+          <button onclick="setChartTimeframe('daily')" id="tf-daily" class="tf-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600">Day Slots</button>
+          <button onclick="setChartTimeframe('weekly')" id="tf-weekly" class="tf-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600">Weekly</button>
+          <button onclick="setChartTimeframe('monthly')" id="tf-monthly" class="tf-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600">Monthly</button>
+        </div>
+      </div>
+
+      <div id="backendForecastPanel" class="rounded-2xl border border-emerald-300/30 bg-slate-900 p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><h3 class="text-lg font-extrabold text-emerald-300">PeakWise ML Forecast</h3><p class="text-xs text-slate-300">Live result from your FastAPI forecasting model</p></div>
+          <div class="flex items-center gap-2"><label for="forecastHorizon" class="text-sm font-bold text-slate-200">Predict for</label><select id="forecastHorizon" class="rounded-lg bg-slate-800 border border-slate-600 px-3 py-2 text-white"><option value="1">Next 1 hour</option><option value="12" selected>Next 12 hours</option><option value="24">Next 24 hours</option></select><button type="button" onclick="runBackendForecast({saveToAccount:true})" class="rounded-lg bg-emerald-500 hover:bg-emerald-400 px-4 py-2 text-sm font-extrabold text-slate-950">Run Forecast</button></div>
+        </div>
+        <p id="backendForecastStatus" class="text-sm text-slate-300">Add one or more appliances, then run your first forecast.</p>
+        <div id="backendForecastResult" class="hidden grid sm:grid-cols-3 gap-3">
+          <div class="rounded-xl bg-slate-800 p-4"><p class="text-xs text-slate-400">Predicted energy (target hour)</p><p id="backendPredictedKwh" class="text-2xl font-extrabold text-white">—</p></div>
+          <div class="rounded-xl bg-slate-800 p-4"><p class="text-xs text-slate-400">Predicted power</p><p id="backendPredictedKw" class="text-2xl font-extrabold text-white">—</p></div>
+          <div class="rounded-xl bg-slate-800 p-4"><p class="text-xs text-slate-400">Estimated cost (target hour)</p><p id="backendPredictedCost" class="text-2xl font-extrabold text-emerald-300">—</p></div>
+        </div>
+        <p id="backendForecastTime" class="text-xs text-slate-400"></p>
+        <p class="text-xs text-slate-400">Note: the 12-hour and 24-hour models predict the single target hour at that future offset; they are not cumulative totals for the whole period.</p>
+      </div>
+
+      <section id="forecastHistoryPanel" class="rounded-2xl border border-sky-300/25 bg-slate-900 p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><h3 class="text-lg font-extrabold text-sky-300">Saved Forecast History</h3><p class="text-xs text-slate-300 mt-1">Prediction records retrieved from your PeakWise database for the selected house</p></div>
+          <button type="button" onclick="loadForecastHistory()" class="rounded-lg border border-slate-600 bg-slate-800 hover:bg-slate-700 px-4 py-2 text-sm font-bold text-white"><i class="fa-solid fa-rotate mr-2"></i>Refresh History</button>
+        </div>
+        <p id="forecastHistoryStatus" class="text-sm text-slate-300">Log in to view forecasts saved to your PeakWise account.</p>
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[680px] text-left text-sm">
+            <thead class="text-[11px] uppercase tracking-wide text-slate-400 border-b border-slate-700"><tr><th class="py-3 pr-3">Prediction ID</th><th class="px-3 py-3">Horizon</th><th class="px-3 py-3">Predicted energy</th><th class="px-3 py-3">Estimated bill</th><th class="px-3 py-3">Tariff</th><th class="py-3 pl-3">Prediction date</th></tr></thead>
+            <tbody id="forecastHistoryBody" class="divide-y divide-slate-700 text-slate-200"><tr><td colspan="6" class="py-4 text-slate-400">No history loaded yet.</td></tr></tbody>
+          </table>
+        </div>
+        <p class="text-[11px] text-slate-400">History is loaded from the backend API. The 12-hour and 24-hour predictions represent the single target hour, not cumulative energy over the full horizon.</p>
+      </section>
+
+      <div class="forecast-graph-stack">
+        <div class="forecast-graph-row">
+          <div class="forecast-chart-panel">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3"><div><h3 class="text-base font-extrabold text-white">Energy use across the day</h3><p class="text-xs text-slate-400 mt-1">Estimated consumption for each selected time period</p></div><span class="text-xs font-bold rounded-full px-3 py-1 bg-emerald-500/15 text-emerald-300">kWh</span></div>
+            <div class="forecast-chart-wrap"><canvas id="timeConsumptionChart"></canvas></div>
+          </div>
+          <aside class="forecast-explanation"><span class="insight-kicker">01 · TIME-BASED FORECAST</span><h3>When does your home use more power?</h3><p>This chart groups your appliance schedules into hourly, daily, weekly or monthly time windows. Use it to spot periods with higher demand and consider shifting flexible appliances to quieter hours.</p><p class="forecast-note">Estimate uses appliance quantity, power rating, usage hours and selected start times. It is not a live meter reading.</p></aside>
+        </div>
+        <div class="forecast-graph-row">
+          <div class="forecast-chart-panel">
+            <div class="mb-3"><h3 class="text-base font-extrabold text-white">Appliance-wise consumption</h3><p class="text-xs text-slate-400 mt-1">Daily energy used by each appliance, ranked highest to lowest</p></div>
+            <div class="appliance-chart-scroll"><div class="appliance-chart-wrap"><canvas id="applianceShareChart"></canvas></div></div>
+          </div>
+          <aside class="forecast-explanation"><span class="insight-kicker">02 · APPLIANCE CONTRIBUTION</span><h3>Which devices drive your daily total?</h3><p>Compare the horizontal bars to see how much estimated energy each appliance contributes in a typical day. Check the highest bars first and review whether their usage hours or quantities can be reduced.</p><p class="forecast-note">Hover or tap a bar to see the estimated kWh per day for that appliance.</p></aside>
+        </div>
+      </div>
+
+      <!-- Yesterday / Today / Tomorrow Comparison Table -->
+      <div class="pt-4 border-t border-slate-200">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-extrabold text-slate-900">Yesterday vs. Today vs. Tomorrow Forecast Comparison</h3>
+          <span id="gatedTagHistory" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
+            <i class="fa-solid fa-lock mr-1"></i> Register to Save Historical Logs
+          </span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm border border-slate-200 rounded-xl overflow-hidden">
+            <thead class="bg-slate-100 text-slate-700 font-bold">
+              <tr>
+                <th class="p-3">Time Window</th>
+                <th class="p-3">Yesterday (Baseline)</th>
+                <th class="p-3">Today (Current)</th>
+                <th class="p-3">Tomorrow (Projected)</th>
+                <th class="p-3">Status</th>
+              </tr>
+            </thead>
+            <tbody id="comparisonTableBody" class="divide-y divide-slate-200 bg-white"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Energy Insights & Savings: stacked chart + explanation layout -->
+    <section class="glass-card rounded-2xl p-6 shadow-sm space-y-7">
+      <div><h2 data-i18n="insightTitle" class="text-xl font-extrabold">Energy Insights & Savings</h2><p class="text-sm text-slate-500 mt-1">Read each chart alongside a short explanation of what it means for your household.</p></div>
+
+      <div class="insight-row">
+        <div class="insight-chart-card"><div class="text-sm text-emerald-300 font-extrabold mb-2">APPLIANCE BREAKDOWN</div><div class="insight-chart-area appliance-insight-area"><canvas id="insightApplianceChart"></canvas></div></div>
+        <aside class="insight-explanation"><span class="insight-kicker">01 · WHERE ENERGY GOES</span><h3>Which appliances use the most electricity?</h3><p id="applianceInsightText">This horizontal bar chart ranks your appliances by estimated daily consumption. Longer bars mean higher daily energy use. Review the top appliances first when looking for ways to save.</p><div class="insight-callout" id="applianceInsightHighlight">Add appliances to see your highest energy users.</div></aside>
+      </div>
+
+      <div class="insight-row">
+        <div class="insight-chart-card"><div class="text-sm text-sky-300 font-extrabold mb-2">7-DAY ENERGY TREND</div><div class="insight-chart-area trend-insight-area"><canvas id="monthlyTrendChart"></canvas></div></div>
+        <aside class="insight-explanation"><span class="insight-kicker">02 · WEEKLY PATTERN</span><h3>How does your estimated usage vary across the week?</h3><p>The bars show a representative seven-day estimate based on your current appliance schedule. The values vary slightly by day so the chart does not imply that consumption must continuously fall. They are illustrative projections, not seven days of measured meter readings.</p><div class="insight-callout" id="weeklyInsightHighlight">Update appliance hours to refresh the weekly estimate.</div></aside>
+      </div>
+
+      <div class="insight-row solar-insight-row">
+        <div class="insight-chart-card solar-summary-card"><div class="text-sm text-amber-300 font-extrabold mb-3">ROOFTOP SOLAR POTENTIAL</div><div id="solarKw" class="text-3xl font-extrabold text-white">—</div><p class="text-sm text-slate-300 mt-1">Indicative rooftop system size</p><div id="solarSavings" class="text-2xl font-extrabold text-emerald-300 mt-4">₹0 / month</div><p class="text-xs text-slate-400 mt-1">Estimated bill offset; actual savings depend on roof, generation, tariff and net-metering rules.</p></div>
+        <aside class="insight-explanation"><span class="insight-kicker">03 · SOLAR OPPORTUNITY</span><h3>Could rooftop solar reduce your grid bill?</h3><p>This indicative estimate uses your projected monthly consumption as a starting point. A site assessment is still needed to check usable roof area, shading, local generation and applicable net-metering rules.</p></aside>
+      </div>
+
+      <div><h3 class="font-extrabold mb-3 text-slate-900">Actionable ways to save</h3><div id="savingSuggestions" class="grid sm:grid-cols-2 gap-3 text-sm"></div></div>
+    </section>
+
+    <!-- Interactive Energy-Saver Game Hub (Spin-to-Save Wheel + 30-Day Challenge) -->
+    <section id="gameHub" class="rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950 text-white p-6 sm:p-8 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-white/10">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Interactive Gamified Savings</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">Spin-to-Save Wheel & 30-Day Power Challenge</h2>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1">Spin the wheel to lock in a power-saving target and unlock tailored actions for your exact appliances.</p>
+        </div>
+        <div class="flex items-center gap-3 bg-white/10 px-4 py-2.5 rounded-2xl border border-white/15">
+          <i class="fa-solid fa-fire text-amber-400 text-xl"></i>
+          <div>
+            <div class="text-xs text-slate-300">Challenge Streak</div>
+            <div id="challengeStreakText" class="text-base font-extrabold text-white">0 / 30 Days • 0 XP</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-8 pt-6 items-center">
+        <!-- Spin Wheel -->
+        <div class="lg:col-span-5 flex flex-col items-center">
+          <div class="relative w-64 h-64 sm:w-72 sm:h-72 flex items-center justify-center">
+            <!-- Pointer -->
+            <div class="absolute -top-3 z-20 text-amber-400 text-3xl drop-shadow">
+              <i class="fa-solid fa-caret-down"></i>
+            </div>
+            <canvas id="spinWheelCanvas" width="280" height="280" class="rounded-full shadow-2xl border-4 border-white/20 wheel-transition"></canvas>
+            <button onclick="spinPowerWheel()" id="spinBtn" class="absolute z-10 w-16 h-16 rounded-full bg-slate-950 border-4 border-emerald-400 text-white font-extrabold text-xs uppercase tracking-wider shadow-lg hover:scale-105 transition pulse-glow">
+              SPIN
+            </button>
+          </div>
+          <p class="text-xs text-slate-400 mt-3 text-center">Click SPIN to get a target % reduction & personalized action plan.</p>
+        </div>
+
+        <!-- Spin Result & Personalized Recommendations + 30-Day Challenge Grid -->
+        <div class="lg:col-span-7 space-y-5">
+          <div id="wheelResultCard" class="p-5 rounded-2xl bg-white/10 border border-white/15 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase text-amber-300">Active Savings Mission</span>
+              <span id="wheelTargetBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-500 text-slate-950">Spin to Unlock Target</span>
+            </div>
+            <h3 id="wheelHeadline" class="text-lg font-extrabold text-white">Ready to cut your monthly electricity bill?</h3>
+            <ul id="wheelRecommendations" class="text-xs sm:text-sm text-slate-200 space-y-1.5 list-disc list-inside">
+              <li>Spin the wheel on the left to receive a customized percentage goal (5% to 25%).</li>
+              <li>We will automatically calculate rupee savings and appliance-specific actions.</li>
+            </ul>
+          </div>
+
+          <!-- 30-Day Power Saver Challenge Interactive Tracker -->
+          <div class="p-5 rounded-2xl bg-white/5 border border-white/10">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h4 class="text-sm font-extrabold text-white">30-Day Power Saver Challenge</h4>
+                <p class="text-xs text-slate-400">Pass today’s short energy quiz to grow your tree. Days cannot be checked manually.</p>
+              </div>
+              <span class="text-xs text-emerald-300">Quiz-based progress</span>
+            </div>
+            <div class="grid md:grid-cols-2 gap-4 items-center"><div class="rounded-xl bg-slate-950/60 p-3 flex justify-center"><svg id="growthTree" viewBox="0 0 300 300" class="w-full max-w-xs" role="img" aria-label="Tree growth progress"><path d="M140 270 Q150 225 145 185 L155 185 Q150 230 170 270Z" fill="#9a6b3f"/><path d="M150 205 L105 155 M150 190 L195 140 M148 220 L95 190" stroke="#9a6b3f" stroke-width="12" stroke-linecap="round"/><g id="treeLeaves"></g><text x="150" y="292" text-anchor="middle" fill="#a7f3d0" font-size="11">Your 30-day energy tree</text></svg></div><div><div class="text-sm font-bold text-white mb-2" id="treeProgressLabel">0 / 30 days • 0%</div><div class="w-full bg-slate-700 rounded-full h-2.5 mb-3"><div id="treeProgressBar" class="bg-emerald-400 h-2.5 rounded-full" style="width:0%"></div></div><div id="challengeGrid" class="grid grid-cols-6 gap-1.5"></div><button onclick="openDailyQuiz()" id="dailyQuizBtn" class="mt-4 w-full rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm py-3">Take today’s energy quiz</button></div></div>
+          <div class="mt-5 rounded-xl bg-slate-950/60 border border-white/10 p-4"><div class="font-extrabold text-sm mb-2">Level progression</div><div id="levelTracker" class="grid grid-cols-3 sm:grid-cols-4 gap-2 text-xs"></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Separate current bill prediction page -->
+    <section id="billingPage" class="glass-card rounded-3xl p-6 sm:p-8 space-y-5">
+      <div><p class="text-xs uppercase tracking-widest font-extrabold text-emerald-300">VoltPulse • Billing desk</p><p class="text-xs text-emerald-200 mt-1">Telangana domestic estimate · registered-house usage projection</p><h2 data-i18n="billTitle" class="text-2xl sm:text-3xl font-extrabold mt-2">Current Bill Prediction</h2><p class="text-sm text-slate-400 mt-2">For signed-in houses, this uses explicitly saved daily appliance usage and projects the logged-day average across the month. It is an energy-charge estimate, not a meter reading or complete utility bill.</p></div>
+      <div class="grid md:grid-cols-3 gap-4"><div class="rounded-2xl bg-slate-900 border border-slate-700 p-5"><div class="text-xs text-slate-400">Projected energy charge</div><div id="billingCurrentAmount" class="text-3xl font-extrabold text-emerald-300 mt-2">₹0</div></div><div class="rounded-2xl bg-slate-900 border border-slate-700 p-5"><div class="text-xs text-slate-400">Projected units</div><div id="billingCurrentUnits" class="text-2xl font-extrabold text-white mt-2">0 kWh</div></div><div class="rounded-2xl bg-slate-900 border border-slate-700 p-5"><div class="text-xs text-slate-400">Active appliances</div><div id="billingApplianceCount" class="text-2xl font-extrabold text-white mt-2">0</div></div></div>
+      <div class="rounded-2xl bg-slate-900 border border-slate-700 p-5"><h3 class="font-bold text-white">How to read this estimate</h3><p class="text-sm text-slate-300 mt-2">For a signed-in house, the dashboard and this page use the same backend projection: saved daily appliance usage is averaged across logged days, projected across the month, and priced using the applicable domestic energy slabs. This displayed amount is the energy charge only; fixed/customer charges, electricity duty and FSA/FCA are excluded. Your sample bill (191 units = ₹932) includes those additional components, so its total should not be compared directly with an energy-only estimate.</p><button onclick="toggleBillBreakdown()" class="mt-4 text-sm text-emerald-300 underline">Show complete bill calculation</button></div>
+      <section id="billBreakdownPanel" class="hidden rounded-2xl bg-white border border-emerald-200 border-l-4 border-l-emerald-500 p-6 shadow-sm">
+        <div class="flex items-center justify-between mb-3"><h3 class="font-extrabold text-base text-slate-900"><i class="fa-solid fa-receipt text-emerald-600 mr-2"></i>Month-to-date usage and monthly projection</h3><button onclick="toggleBillBreakdown()" class="text-xs font-bold text-slate-500 hover:text-slate-800">Close ✕</button></div>
+        <div id="billBreakdownContent" class="text-sm text-slate-700 space-y-2"></div>
+      </section>
+
+      <!-- Actual electricity bill upload and comparison -->
+      <section id="actualBillSection" class="actual-bill-panel rounded-2xl border border-slate-700 bg-slate-950/70 p-5 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p class="text-xs uppercase tracking-widest font-extrabold text-emerald-300">Actual consumption • Bill records</p>
+            <h3 class="text-xl sm:text-2xl font-extrabold text-white mt-1">Upload Electricity Bill</h3>
+            <p class="text-sm text-slate-300 mt-2 max-w-3xl">Enter the actual kWh printed on your electricity bill and upload its PDF or image. VoltPulse compares it with saved appliance usage for the same billing dates.</p>
+          </div>
+          <span id="actualBillHouseLabel" class="rounded-full border border-emerald-700 bg-emerald-950 px-3 py-1.5 text-xs font-bold text-emerald-200">Active house: —</span>
+        </div>
+
+        <div class="rounded-xl border border-sky-800 bg-sky-950/50 p-3 text-xs leading-relaxed text-sky-100">
+          <i class="fa-solid fa-circle-info mr-1"></i>
+          The PDF/image is stored as an attachment; kWh and amount are entered manually from the bill. VoltPulse does not automatically read bill values from the file. Uploads are limited to PDF, PNG or JPG files up to 10 MB.
+        </div>
+
+        <form id="actualBillUploadForm" onsubmit="handleActualBillUpload(event)" class="grid md:grid-cols-2 gap-4">
+          <div>
+            <label for="actualBillPeriodStart" class="block text-xs font-bold text-slate-200 mb-1.5">Billing period start</label>
+            <input id="actualBillPeriodStart" name="period_start" type="date" required class="actual-bill-input w-full rounded-xl border border-slate-600 bg-slate-900 px-3 py-3 text-sm text-white" />
+          </div>
+          <div>
+            <label for="actualBillPeriodEnd" class="block text-xs font-bold text-slate-200 mb-1.5">Billing period end</label>
+            <input id="actualBillPeriodEnd" name="period_end" type="date" required class="actual-bill-input w-full rounded-xl border border-slate-600 bg-slate-900 px-3 py-3 text-sm text-white" />
+          </div>
+          <div>
+            <label for="actualBillKwh" class="block text-xs font-bold text-slate-200 mb-1.5">Actual consumption (kWh / units)</label>
+            <input id="actualBillKwh" name="actual_kwh" type="number" min="0.001" max="1000000" step="0.001" required placeholder="e.g. 150" class="actual-bill-input w-full rounded-xl border border-slate-600 bg-slate-900 px-3 py-3 text-sm text-white" />
+          </div>
+          <div>
+            <label for="actualBillAmount" class="block text-xs font-bold text-slate-200 mb-1.5">Bill amount (₹) <span class="font-normal text-slate-400">— optional</span></label>
+            <input id="actualBillAmount" name="bill_amount" type="number" min="0" max="100000000" step="0.01" placeholder="e.g. 1200" class="actual-bill-input w-full rounded-xl border border-slate-600 bg-slate-900 px-3 py-3 text-sm text-white" />
+          </div>
+          <div class="md:col-span-2">
+            <label for="actualBillFile" class="block text-xs font-bold text-slate-200 mb-1.5">Electricity bill file (PDF, PNG or JPG)</label>
+            <input id="actualBillFile" name="bill_file" type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" required class="actual-bill-file w-full rounded-xl border border-slate-600 bg-slate-900 px-3 py-2.5 text-sm text-slate-200" />
+          </div>
+          <div class="md:col-span-2 flex flex-wrap items-center gap-3">
+            <button id="actualBillUploadButton" type="submit" class="rounded-xl bg-emerald-500 px-5 py-3 text-sm font-extrabold text-slate-950 hover:bg-emerald-400 disabled:opacity-50 disabled:cursor-not-allowed">
+              <i class="fa-solid fa-cloud-arrow-up mr-2"></i>Upload Bill & Compare
+            </button>
+            <span id="actualBillUploadStatus" role="status" class="text-sm text-slate-300">Choose the billing dates and enter the actual units shown on your bill.</span>
+          </div>
+        </form>
+
+        <div class="border-t border-slate-700 pt-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h4 class="font-extrabold text-white">Actual vs. saved appliance usage</h4>
+              <p class="text-xs text-slate-400 mt-1">Comparison uses saved daily appliance records inside each bill's exact date range.</p>
+            </div>
+            <button type="button" onclick="loadActualBillHistory()" class="rounded-lg border border-slate-600 px-3 py-2 text-xs font-bold text-slate-200 hover:bg-slate-800"><i class="fa-solid fa-rotate mr-1"></i>Refresh records</button>
+          </div>
+          <p id="actualBillHistoryStatus" class="mt-3 text-xs text-slate-400">Loading actual bill records…</p>
+          <div id="actualBillHistoryList" class="mt-3 grid lg:grid-cols-2 gap-3">
+            <div class="rounded-xl border border-slate-700 p-4 text-sm text-slate-400">No bill records loaded yet.</div>
+          </div>
+        </div>
+      </section>
+    </section>
+    <!-- Home page project explanation; paired with the live forecast KPI cards above -->
+    <section id="homeProjectIntro" class="rounded-3xl bg-gradient-to-r from-slate-900 via-slate-800 to-emerald-950 text-white p-6 sm:p-8 shadow-xl">
+      <div class="grid md:grid-cols-12 gap-6 items-center">
+        <div class="md:col-span-8">
+          <p class="text-xs uppercase tracking-[.22em] text-emerald-300 font-extrabold">About VoltPulse</p>
+          <h2 class="text-2xl sm:text-3xl font-extrabold mt-2">Plan your home's energy, around the clock.</h2>
+          <p class="text-sm sm:text-base text-slate-300 leading-relaxed mt-3">A simpler way to understand and plan your household electricity use, any time of day.</p>
+        </div>
+        <div class="md:col-span-4 flex items-center"><div class="rounded-2xl bg-white/10 border border-emerald-300/25 p-5 w-full"><div class="text-3xl font-extrabold text-emerald-300">24/7</div><div class="text-sm text-slate-200 mt-1 font-semibold">Usage planning</div></div></div>
+      </div>
+      <p class="text-xs text-slate-400 mt-5 border-t border-white/10 pt-4">Forecasts are estimates based on the appliance ratings and schedules entered. They are not live meter readings or an official electricity invoice.</p>
+    </section>
+
+    <!-- House management page -->
+    <section id="housesPage" class="hidden space-y-6">
+      <div class="rounded-3xl bg-gradient-to-r from-slate-950 via-slate-900 to-emerald-950 text-white p-6 sm:p-8 shadow-xl">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div><p class="text-xs uppercase tracking-[.22em] font-extrabold text-emerald-300">PeakWise account</p><h2 class="text-2xl sm:text-3xl font-extrabold mt-2">Manage Your Houses</h2><p class="text-sm text-slate-300 mt-2 max-w-2xl">View the homes linked to your account, switch the active house, and keep each house's appliances and forecast history separate.</p></div>
+          <div class="flex flex-wrap gap-2"><button onclick="loadHousesPage()" class="rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm font-bold hover:bg-white/15"><i class="fa-solid fa-rotate mr-2"></i>Refresh</button><button onclick="openAddHouseFromPage()" class="rounded-xl bg-emerald-400 px-4 py-2.5 text-sm font-extrabold text-slate-950 hover:bg-emerald-300"><i class="fa-solid fa-plus mr-2"></i>Add House</button></div>
+        </div>
+      </div>
+      <div class="grid sm:grid-cols-3 gap-4">
+        <div class="rounded-2xl border border-slate-200 bg-white p-5"><p class="text-xs font-bold uppercase tracking-wide text-slate-500">Registered houses</p><p id="housesTotalCount" class="mt-2 text-3xl font-extrabold text-slate-900">0</p></div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-5"><p class="text-xs font-bold uppercase tracking-wide text-slate-500">Active house</p><p id="housesActiveName" class="mt-2 text-lg font-extrabold text-emerald-700">—</p></div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-5"><p class="text-xs font-bold uppercase tracking-wide text-slate-500">Account</p><p id="housesAccountName" class="mt-2 text-lg font-extrabold text-slate-900">Not logged in</p></div>
+      </div>
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm"><div class="flex flex-wrap items-center justify-between gap-3"><div><h3 class="text-lg font-extrabold text-slate-900">Your linked houses</h3><p class="text-sm text-slate-500 mt-1">Choose a house to make it active in Appliances, Forecasting and Billing.</p></div><span id="housesLoadStatus" class="text-xs font-semibold text-slate-500">Loading house details…</span></div><div id="housesList" class="mt-5 grid md:grid-cols-2 gap-4"><div class="text-sm text-slate-500">Loading…</div></div></div>
+      <div class="rounded-2xl border border-sky-200 bg-sky-50 p-5"><div class="flex gap-3"><i class="fa-solid fa-circle-info text-sky-700 mt-0.5"></i><div><h3 class="font-extrabold text-sky-950">How house selection works</h3><p class="text-sm text-sky-900 mt-1">When you switch houses, VoltPulse changes the active appliance workspace and loads forecast history for that house. Forecasts are saved to the selected house when you are logged in.</p></div></div></div>
+    </section>
+
+  </main>
+    </div>
+  </div>
+
+  <!-- Deferred House Registration Modal (Triggered ONLY on Save House or Add Another House) -->
+  <div id="registerModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="modal-panel rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="registerModalTitle" class="text-lg font-extrabold text-slate-900">Save & Register Your House</h3>
+        <button onclick="closeRegisterModal()" class="text-slate-400 hover:text-slate-700 text-lg">✕</button>
+      </div>
+      <p id="registerModalDescription" class="text-xs text-slate-400">Create a PeakWise account to save your first forecast and appliance inputs in the database. Use your username and password to sign in on another device.</p>
+      <form onsubmit="handleRegisterHouse(event)" class="space-y-3">
+        <div><label class="block text-xs font-bold text-slate-300 mb-1">Username (3–100 characters)</label><input type="text" id="regOwnerName" minlength="3" maxlength="100" placeholder="Choose a username" required class="w-full rounded-xl border border-slate-600 bg-slate-900 px-3 py-2 text-sm" /></div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">House / Property Label</label>
+          <input type="text" id="regHouseName" placeholder="e.g., Main Home, City Apartment, Office" required class="w-full rounded-xl border border-slate-600 bg-slate-900 px-3 py-2 text-sm" />
+          <label class="block text-xs font-bold text-slate-300 mt-2 mb-1">House ID (editable)</label><input type="text" id="regHouseId" maxlength="50" placeholder="e.g., HOME002" required class="w-full rounded-xl border border-slate-600 bg-slate-900 px-3 py-2 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block mb-1">Property Type</label>
+            <select id="regHouseType" aria-label="Property Type">
+              <option>Independent House</option>
+              <option>Apartment / Flat</option>
+              <option>Villa</option>
+              <option>Small Office</option>
+            </select>
+          </div>
+          <div>
+            <label class="block mb-1">City / Tariff Zone</label>
+            <input type="text" id="regHouseCity" value="Hyderabad" placeholder="Enter your city" aria-label="City or tariff zone" required />
+          </div>
+        </div>
+        <div id="registrationPasswordGroup">
+          <label class="block text-xs font-bold text-slate-300 mb-1">Create Password</label>
+          <input type="password" id="regPassword" minlength="8" maxlength="128" placeholder="At least 8 characters" required class="w-full rounded-xl border border-slate-600 bg-slate-900 px-3 py-2 text-sm" />
+        </div>
+        <button id="registerHouseSubmit" type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow transition">
+          Create Account & Save Forecast
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Live Direct Pop-Up Modal (Today's Watts, Units, Highest Appliance, Date) -->
+  <div id="snapshotModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="modal-panel rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></span>
+          <h3 class="text-lg font-extrabold text-slate-900">Live Usage Snapshot</h3>
+        </div>
+        <button onclick="closeSnapshotPopup()" class="text-slate-400 hover:text-slate-700 text-lg">✕</button>
+      </div>
+      <div class="p-4 rounded-xl bg-slate-900 text-white space-y-3">
+        <div class="flex justify-between text-xs text-slate-400">
+          <span id="snapDayDate">Wednesday, Dec 2, 2026</span>
+          <span id="snapHouseLabel" class="text-emerald-400 font-bold">Guest House</span>
+        </div>
+        <div class="grid grid-cols-2 gap-3 pt-1">
+          <div>
+            <div class="text-xs text-slate-400">Watts Used Till Now</div>
+            <div id="snapWattsNow" class="text-xl font-extrabold text-amber-400">0 W</div>
+          </div>
+          <div>
+            <div class="text-xs text-slate-400">Units Consumed Today</div>
+            <div id="snapUnitsNow" class="text-xl font-extrabold text-emerald-400">0.00 kWh</div>
+          </div>
+        </div>
+        <div class="pt-2 border-t border-white/10">
+          <div class="text-xs text-slate-400">Highest Power-Consuming Appliance</div>
+          <div id="snapHighestAppliance" class="text-sm font-bold text-white mt-0.5">None added yet</div>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-3"><div class="rounded-xl bg-slate-800 p-3"><div class="text-xs text-slate-400">Estimated monthly units</div><div id="snapMonthlyKwh" class="text-lg font-extrabold text-white">0 kWh</div></div><div class="rounded-xl bg-slate-800 p-3"><div class="text-xs text-slate-400">Projected energy charge</div><div id="snapMonthlyBill" class="text-lg font-extrabold text-emerald-300">₹0</div></div></div>
+      <div class="text-xs text-slate-400">Peak usage window: <b id="snapPeakWindow" class="text-white">—</b></div>
+      <button onclick="closeSnapshotPopup()" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold">Close Snapshot</button>
+    </div>
+  </div>
+
+  <div id="credentialsModal" class="hidden fixed inset-0 z-[60] bg-slate-950/80 flex items-center justify-center p-4"><div class="modal-panel rounded-2xl max-w-md w-full p-6 space-y-3"><h3 class="text-xl font-extrabold text-emerald-300">House saved successfully</h3><p class="text-xs text-slate-400">Your account and first forecast are saved in the PeakWise database. Keep your password private.</p><div id="credentialsSummary" class="rounded-xl bg-slate-950 p-4 text-sm space-y-2"></div><button onclick="closeCredentialsModal()" class="w-full bg-emerald-500 text-slate-950 rounded-xl py-2 font-bold">I’ve saved my details</button></div></div>
+  <div id="loginModal" class="hidden fixed inset-0 z-[60] bg-slate-950/80 flex items-center justify-center p-4"><div class="modal-panel rounded-2xl max-w-md w-full p-6 space-y-3"><div class="flex justify-between"><h3 class="font-extrabold text-lg">Login / Sync Saved Homes</h3><button onclick="closeLoginModal()">✕</button></div><p class="text-xs text-slate-400">Sign in with the username and password you registered with PeakWise.</p><input id="loginUserId" placeholder="Username" class="w-full rounded-xl border border-slate-600 bg-slate-900 p-3 text-sm"/><input id="loginPassword" type="password" placeholder="Password" class="w-full rounded-xl border border-slate-600 bg-slate-900 p-3 text-sm"/><button onclick="loginLocalAccount()" class="w-full rounded-xl bg-sky-600 py-2.5 font-bold">Login & Sync Homes</button></div></div>
+  <div id="quizModal" class="hidden fixed inset-0 z-[60] bg-slate-950/80 flex items-center justify-center p-4"><div class="modal-panel rounded-2xl max-w-md w-full p-6 space-y-4"><div class="flex justify-between"><h3 class="font-extrabold text-lg">Today’s Energy-Saving Quiz</h3><button onclick="closeDailyQuiz()">✕</button></div><p id="quizQuestion" class="text-sm font-semibold"></p><div id="quizOptions" class="space-y-2"></div><p id="quizFeedback" class="text-xs text-emerald-300"></p><button id="quizSubmit" onclick="submitDailyQuiz()" class="w-full rounded-xl bg-emerald-500 py-2.5 text-slate-950 font-extrabold">Submit answer</button></div></div>
+  <div id="treeRewardModal" class="hidden fixed inset-0 z-[60] bg-slate-950/80 flex items-center justify-center p-4"><div class="modal-panel rounded-2xl max-w-md w-full p-7 text-center space-y-3"><div class="text-5xl">🌳🎉</div><h3 class="text-xl font-extrabold text-emerald-300">Congratulations!</h3><p class="text-sm">You have completed your 30-day streak. We will be planting 5 trees in your name for your achievement!</p><button onclick="document.getElementById('treeRewardModal').classList.add('hidden')" class="bg-emerald-500 text-slate-950 font-bold rounded-xl px-5 py-2">Amazing!</button></div></div>
+
+  <!-- Toast Notification -->
+  <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 text-xs sm:text-sm font-semibold flex items-center gap-2.5">
+    <i class="fa-solid fa-circle-check text-emerald-400"></i>
+    <span id="toastMessage">Saved!</span>
+  </div>
+
+  
+
+  
+
+  <script src="script.js" defer></script>
+</body>
+</html>
