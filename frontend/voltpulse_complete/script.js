@@ -1,7 +1,7 @@
 
     // Core Relational/JSON State Architecture: houses, appliances, consumption_logs
     const STORAGE_KEY = 'voltpulse_state_v1';
-    const API_BASE_URL = 'http://127.0.0.1:8000';
+    const API_BASE_URL = 'https://vidyut-sanket-api.onrender.com';
     let backendApplianceCatalogue = [];
     let latestBackendForecast = null;
     let backendForecastSaveInProgress = false;
