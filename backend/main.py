@@ -18,7 +18,6 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-import sklearn
 
 from database import (
     ActualBillConsumption,
@@ -39,7 +38,7 @@ from database import (
 # ---------------------------------------------------------------------
 
 logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger("peakwise")
+
 logger.info("Installed scikit-learn version: %s", sklearn.__version__)
 
 BASE_DIR = Path(__file__).resolve().parent
