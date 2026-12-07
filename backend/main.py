@@ -5,6 +5,7 @@ import uuid
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import List, Optional
+from functools import lru_cache
 
 import numpy as np
 import pandas as pd
@@ -211,42 +212,49 @@ class AddHouseRequest(BaseModel):
 # Load trained models
 # ---------------------------------------------------------------------
 
-def load_models():
-    loaded = {}
-    for horizon, model_path in MODEL_FILES.items():
-        if not model_path.exists():
-            logger.warning("Model file not found: %s", model_path)
-            continue
-
-        with model_path.open("rb") as file:
-            bundle = pickle.load(file)
-
-        # Supports the dictionary bundle used by the PeakWise notebook.
-        if isinstance(bundle, dict):
-            if "model" not in bundle:
-                raise RuntimeError(
-                    f"{model_path.name} is a dictionary but has no 'model' key."
-                )
-            saved_features = bundle.get("features", FEATURE_NAMES)
-            if list(saved_features) != FEATURE_NAMES:
-                raise RuntimeError(
-                    f"Feature order mismatch in {model_path.name}: {saved_features}"
-                )
-            model = bundle["model"]
-        else:
-            # Also support a pickle containing the estimator directly.
-            model = bundle
-
-        loaded[horizon] = model
-        logger.info("Loaded %s", model_path.name)
-    return loaded
+LAST_LOADED_HORIZON = None
 
 
-try:
-    TRAINED_MODELS = load_models()
-except Exception:
-    logger.exception("Model loading failed")
-    TRAINED_MODELS = {}
+@lru_cache(maxsize=1)
+def load_model(horizon):
+    global LAST_LOADED_HORIZON
+
+    if horizon not in MODEL_FILES:
+        raise ValueError(f"Unsupported prediction horizon: {horizon}")
+
+    model_path = MODEL_FILES[horizon]
+
+    if not model_path.exists():
+        raise FileNotFoundError(f"Model file not found: {model_path}")
+
+    with model_path.open("rb") as file:
+        bundle = pickle.load(file)
+
+    if isinstance(bundle, dict):
+        if "model" not in bundle:
+            raise RuntimeError(
+                f"{model_path.name} is missing the 'model' key."
+            )
+
+        saved_features = bundle.get("features", FEATURE_NAMES)
+
+        if list(saved_features) != FEATURE_NAMES:
+            raise RuntimeError(
+                f"Feature order mismatch in {model_path.name}: "
+                f"{saved_features}"
+            )
+
+        model = bundle["model"]
+    else:
+        model = bundle
+
+    LAST_LOADED_HORIZON = horizon
+
+    logger.info("Loaded model on demand: %s", model_path.name)
+
+    return model
+
+
 
 
 # ---------------------------------------------------------------------
@@ -514,7 +522,10 @@ def home():
         "status": "running",
         "documentation": "/docs",
         "available_horizons": [1, 12, 24],
-        "loaded_models": sorted(TRAINED_MODELS.keys()),
+        "loaded_models": (
+       [LAST_LOADED_HORIZON]
+    if LAST_LOADED_HORIZON is not None
+    else []),
         "historical_csv_loaded": not HISTORICAL_HOURLY.empty,
     }
 
@@ -543,15 +554,20 @@ def create_forecast(
             detail="horizon_hours must be 1, 12, or 24.",
         )
 
-    model = TRAINED_MODELS.get(request.horizon_hours)
-    if model is None:
-        raise HTTPException(
-            status_code=503,
-            detail=(
-                f"The {request.horizon_hours}-hour model is not loaded. "
-                "Check the models folder and model filenames."
-            ),
-        )
+    try:
+        model = load_model(request.horizon_hours)
+    except Exception:
+        logger.exception(
+        "Could not load the %s-hour forecasting model",
+        request.horizon_hours,
+    )
+    raise HTTPException(
+        status_code=503,
+        detail=(
+            f"The {request.horizon_hours}-hour forecasting model "
+            "could not be loaded."
+        ),
+    )
 
     appliance_details, appliance_kwh, appliance_hours = (
         appliance_inputs_to_consumption(
@@ -641,7 +657,6 @@ def create_forecast(
         "personalization_user_id": personalization_user_id,
         "personalization_houseid": personalization_houseid,
     })
-
     return {
         "message": "Forecast generated successfully.",
         "horizon_hours": request.horizon_hours,
