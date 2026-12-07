@@ -18,6 +18,8 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+import sklearn
+logger.info("Installed scikit-learn version: %s", sklearn.__version__)
 from database import (
     ActualBillConsumption,
     Appliance,
