@@ -596,9 +596,9 @@ def create_forecast(
         "Could not load the %s-hour forecasting model",
         request.horizon_hours,
     )
-    raise HTTPException(
-        status_code=503,
-        detail=(
+        raise HTTPException(
+            status_code=503,
+            detail=(
             f"The {request.horizon_hours}-hour forecasting model "
             "could not be loaded."
         ),
