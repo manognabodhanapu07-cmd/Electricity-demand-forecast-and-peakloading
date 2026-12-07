@@ -39,7 +39,7 @@ from database import (
 
 logging.basicConfig(level=logging.INFO)
 
-logger.info("Installed scikit-learn version: %s", sklearn.__version__)
+
 
 BASE_DIR = Path(__file__).resolve().parent
 MODEL_DIR = Path(os.getenv("MODEL_DIR", str(BASE_DIR / "models")))
