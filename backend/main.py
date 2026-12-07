@@ -65,6 +65,8 @@ CSV_PATHS = [
     BASE_DIR / "household_power_consumption.txt",
 ]
 
+HOURLY_CSV_PATH = BASE_DIR / "historical_hourly.csv"
+
 FEATURE_NAMES = [
     "hour",
     "weekday",
@@ -268,7 +270,40 @@ def find_csv():
     return None
 
 
+
 def load_historical_hourly():
+    # Prefer the preprocessed hourly dataset to avoid loading
+    # the large raw historical CSV during application startup.
+    if HOURLY_CSV_PATH.exists():
+        hourly = pd.read_csv(
+            HOURLY_CSV_PATH,
+            parse_dates=["datetime"],
+            index_col="datetime",
+        )
+
+        expected_columns = [
+            "Global_active_power",
+            "Global_reactive_power",
+            "Voltage",
+            "Global_intensity",
+            "Sub_metering_1",
+            "Sub_metering_2",
+            "Sub_metering_3",
+            "total_appliance_consumption",
+        ]
+
+        if list(hourly.columns) != expected_columns:
+            raise RuntimeError(
+                "Preprocessed historical CSV has unexpected columns."
+            )
+
+        logger.info(
+            "Loaded preprocessed historical data: %s hourly records",
+            len(hourly),
+        )
+        return hourly
+
+    # Fall back to the original raw CSV loader.
     csv_path = find_csv()
     if csv_path is None:
         logger.warning("Historical CSV not found; history features unavailable")
