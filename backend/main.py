@@ -19,7 +19,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 import sklearn
-logger.info("Installed scikit-learn version: %s", sklearn.__version__)
+
 from database import (
     ActualBillConsumption,
     Appliance,
@@ -40,6 +40,7 @@ from database import (
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("peakwise")
+logger.info("Installed scikit-learn version: %s", sklearn.__version__)
 
 BASE_DIR = Path(__file__).resolve().parent
 MODEL_DIR = Path(os.getenv("MODEL_DIR", str(BASE_DIR / "models")))
