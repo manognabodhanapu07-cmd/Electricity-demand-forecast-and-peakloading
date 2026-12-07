@@ -2,7 +2,7 @@ fastapi
 uvicorn
 numpy
 pandas
-scikit-learn
+scikit-learn==1.7.2
 SQLAlchemy
 PyMySQL
 python-jose[cryptography]
